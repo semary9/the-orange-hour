@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3A2C23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>The Orange Hour | Gate</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/otc.css?v=12071349">
+<style>
+body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
+.view{display:none}.view.on{display:block}
+/* login */
+#login .box{max-width:400px;margin:0 auto;padding:44px 22px}
+#login h1{font-style:italic;font-size:48px;line-height:1;margin:8px 0 6px}
+#login p{margin:0 0 26px;color:var(--muted)}
+/* app */
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#F4E6D8;padding:12px 16px calc(10px);padding-top:max(12px,env(safe-area-inset-top))}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dev{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.net{width:10px;height:10px;border-radius:50%;background:#4CC38A;box-shadow:0 0 0 3px rgba(76,195,138,.25)}
+.net.off{background:#F0A23B;box-shadow:0 0 0 3px rgba(240,162,59,.25)}
+.role{font-size:12px;color:#CDB8A6;font-weight:500}
+.count{text-align:right;line-height:1.05}
+.count b{font-family:var(--serif);font-size:30px;color:#fff;font-variant-numeric:lining-nums tabular-nums}
+.count span{display:block;font-size:12px;color:#CDB8A6}
+.queue{font-size:12px;color:#F0C48A;margin-top:6px;display:none}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tab{flex:1;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#F4E6D8;font-weight:700;font-size:14px;cursor:pointer}
+.tab[aria-selected=true]{background:#F4E6D8;color:var(--ink)}
+.panel{display:none;padding:14px 14px 30px;max-width:560px;margin:0 auto}.panel.on{display:block}
+/* camera */
+.cam{position:relative;border-radius:22px;overflow:hidden;background:#1C1410;aspect-ratio:1/1;width:100%}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:16%;border-radius:20px;box-shadow:0 0 0 999px rgba(28,20,16,.35)}
+.cam .frame i{position:absolute;width:34px;height:34px;border:5px solid #F2C9A8}
+.cam .frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:16px 0 0 0}
+.cam .frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 16px 0 0}
+.cam .frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 16px}
+.cam .frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 16px 0}
+.cam .laser{position:absolute;left:18%;right:18%;height:2px;background:#F2C9A8;box-shadow:0 0 12px #F2C9A8;top:20%;animation:laser 2.2s ease-in-out infinite}
+@keyframes laser{50%{top:78%}}
+.cam .start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#F4E6D8;padding:24px}
+.cam .start p{margin:10px 0 18px;color:#CDB8A6;font-size:14px}
+.help{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 0;font-size:14px;color:var(--muted)}
+/* find */
+.search{position:relative}
+.search .in{padding-left:44px}
+.search svg{position:absolute;left:14px;top:16px;width:22px;height:22px;stroke:var(--tan);fill:none;stroke-width:2}
+.list{margin-top:12px;display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--cream);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;color:var(--ink)}
+.item .bar{width:8px;align-self:stretch;border-radius:4px;flex:none}
+.item .nm{font-weight:700;font-size:15px;line-height:1.3}
+.item .em{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.item .st{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.st.in{background:var(--okbg);color:var(--ok)}.st.reg{background:#fff;color:var(--ink);border:1px solid var(--line)}.st.no{background:var(--warnbg);color:var(--warn)}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:24px 8px}
+/* forms */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.seg button{height:50px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lbl{display:block;font-weight:500;color:var(--ink);margin:0 0 6px}
+/* result sheet */
+.sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(28,20,16,.45)}
+.sheet.on{display:flex;animation:fade .2s ease both}
+@keyframes fade{from{opacity:0}}
+.res{width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:up .32s var(--ease) both;max-height:92vh;overflow:auto;background:var(--cream)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.res.ok{background:#1F6B4C;color:#fff}.res.warn{background:#9A5B10;color:#fff}.res.bad{background:#9E2219;color:#fff}
+.res .state{font:700 13px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.res h2{color:inherit;font-size:38px;line-height:1.05;margin:10px 0 4px}
+.res .co{font-size:16px;opacity:.9;margin:0 0 16px}
+.res .note{font-size:15px;line-height:1.5;margin:0 0 16px;opacity:.95}
+.big{display:flex;align-items:center;gap:14px;border-radius:18px;padding:16px;margin:0 0 10px;background:rgba(255,255,255,.14)}
+.big .sw{width:58px;height:58px;border-radius:14px;flex:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
+.big b{display:block;font-size:22px;line-height:1.15}
+.big small{display:block;font-size:14px;opacity:.85}
+.res .btn{background:#fff;color:var(--ink)}
+.res .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.res.plain .btn{background:var(--ink);color:#fff}.res.plain .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.res .acts{display:grid;gap:10px;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;max-width:min(92vw,520px);box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
+.toast.on{display:block;animation:rise .3s var(--ease) both}
+.out{display:block;margin:22px auto 0}
+</style>
+</head>
+<body>
+
+<section class="view on" id="login">
+ <div class="box">
+  <div class="kicker">The Orange Hour &nbsp;&middot;&nbsp; gate</div>
+  <h1>Check in guests</h1>
+  <p>For ushers and the HR desk. Enter your staff PIN to load the guest list onto this phone.</p>
+  <form id="f-login" novalidate>
+   <label class="field"><span>This phone is</span><input class="in" id="device" placeholder="e.g. Gate 1, Loay" maxlength="40" autocomplete="off" required></label>
+   <label class="field"><span>Staff PIN</span><input class="in" id="pin" type="password" inputmode="numeric" autocomplete="off" required></label>
+   <div class="err" id="login-err" role="alert"></div>
+   <button class="btn block" id="b-login" type="submit" style="margin-top:8px">Start</button>
+  </form>
+ </div>
+</section>
+
+<section class="view" id="app">
+ <header class="top">
+  <div class="row">
+   <div><div class="dev"><span class="net" id="net"></span><span id="dev-name"></span></div><div class="role" id="role-name"></div></div>
+   <div class="count"><b id="c-in">0</b><span id="c-of">checked in</span></div>
+  </div>
+  <div class="queue" id="queue"></div>
+  <div class="tabs" role="tablist">
+   <button class="tab" role="tab" aria-selected="true" data-tab="scan">Scan</button>
+   <button class="tab" role="tab" aria-selected="false" data-tab="find">Find</button>
+   <button class="tab" role="tab" aria-selected="false" data-tab="add" id="tab-add" hidden>Add guest</button>
+  </div>
+ </header>
+
+ <section class="panel on" id="p-scan" role="tabpanel">
+  <div class="cam" id="cam">
+   <video id="video" playsinline muted></video>
+   <div class="frame" hidden id="frame"><i></i><i></i><i></i><i></i></div>
+   <div class="laser" hidden id="laser"></div>
+   <div class="start" id="cam-start"><div><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#F2C9A8" stroke-width="1.6" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 12h8"/></svg><p id="cam-msg">Point the camera at the guest's QR pass.</p><button class="btn light" id="b-cam" type="button">Start camera</button></div></div>
+  </div>
+  <div class="help"><span>No pass or a dead phone? Use <button class="link" data-goto="find">Find</button></span><span id="scan-state"></span></div>
+ </section>
+
+ <section class="panel" id="p-find" role="tabpanel">
+  <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input class="in" id="q" type="search" placeholder="Search by name or email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search guests"></div>
+  <div class="list" id="results"><p class="empty">Type at least two letters.</p></div>
+ </section>
+
+ <section class="panel" id="p-add" role="tabpanel">
+  <p style="margin:2px 0 16px">For someone HR approves who isn't on talabat's list. They're checked in straight away.</p>
+  <form id="f-add" novalidate>
+   <label class="field"><span>Full name</span><input class="in" id="a-name" maxlength="80" required></label>
+   <span class="lbl">Company</span>
+   <div class="seg" data-seg="a-co"><button type="button" aria-pressed="true" data-v="talabat">talabat</button><button type="button" aria-pressed="false" data-v="Instashop">Instashop</button></div>
+   <label class="field"><span>Work email (optional)</span><input class="in" id="a-email" type="email" autocapitalize="off" spellcheck="false"></label>
+   <label class="field"><span>Mobile (optional)</span><input class="in" id="a-phone" type="tel"></label>
+   <span class="lbl">Drinks</span>
+   <div class="seg" data-seg="a-drinks"><button type="button" aria-pressed="false" data-v="yes">2 drinks</button><button type="button" aria-pressed="false" data-v="no">Alcohol free</button></div>
+   <label class="field"><span>Note (optional)</span><input class="in" id="a-note" maxlength="200" placeholder="Who approved them, why"></label>
+   <div class="err" id="add-err" role="alert"></div>
+   <button class="btn block" id="b-add" type="submit">Add and check in</button>
+  </form>
+ </section>
+
+ <button class="link out" id="b-out" type="button">Sign out of this phone</button>
+</section>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="res-title"><div class="res" id="res"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../assets/config.js?v=12071349"></script>
+<script src="../assets/jsQR.js?v=12071349"></script>
+<script src="../assets/otc.js?v=12071349"></script>
+<script>
+(function () {
+  var $ = OTC.$, $$ = OTC.$$, esc = OTC.esc;
+  var BAND = { t: { name: 'Orange', hex: '#FF5A00', co: 'talabat' }, i: { name: 'Fuchsia', hex: '#D1127A', co: 'Instashop' } };
+  var G = { pin: '', role: '', device: '', guests: [], byCode: {}, byEmail: {}, queue: [], since: 0, inCount: null, regCount: null, online: true };
+
+  /* ---------- storage */
+  function save() {
+    OTC.store.set('otc_gate', { pin: G.pin, role: G.role, device: G.device });
+    OTC.store.set('otc_roster', { guests: G.guests, since: G.since });
+    OTC.store.set('otc_queue', G.queue);
+  }
+  function index() {
+    G.byCode = {}; G.byEmail = {};
+    G.guests.forEach(function (g) { if (g.k) G.byCode[g.k] = g; if (g.e) G.byEmail[g.e] = g; });
+  }
+  function upsert(u) {
+    var g = (u.k && G.byCode[u.k]) || (u.e && G.byEmail[u.e]);
+    if (!g) { G.guests.push(u); if (u.k) G.byCode[u.k] = u; if (u.e) G.byEmail[u.e] = u; return u; }
+    var keepLocal = g.t && (!u.t || g.t < u.t) && G.queue.some(function (q) { return q.k === g.k; });
+    var prevT = g.t, prevB = g.b;
+    Object.assign(g, u);
+    if (keepLocal) { g.t = prevT; g.b = prevB; } // our own unsent scan stays until the server answers
+    if (g.k) G.byCode[g.k] = g;
+    return g;
+  }
+
+  /* ---------- sound and feedback */
+  var actx;
+  function tone(ok) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var notes = ok ? [880, 1320] : [220, 180];
+      notes.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = ok ? 'sine' : 'square'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, actx.currentTime + i * 0.12);
+        g.gain.exponentialRampToValueAtTime(ok ? 0.25 : 0.12, actx.currentTime + i * 0.12 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + i * 0.12 + 0.18);
+        o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + i * 0.12); o.stop(actx.currentTime + i * 0.12 + 0.2);
+      });
+    } catch (e) { }
+    if (navigator.vibrate) navigator.vibrate(ok ? 60 : [120, 80, 120]);
+  }
+  var toastT;
+  function toast(msg, ms) { var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 5000); }
+
+  /* ---------- header */
+  function counts() {
+    var inLocal = 0, reg = 0;
+    G.guests.forEach(function (g) { if (g.k) reg++; if (g.t) inLocal++; });
+    var pendingNew = G.queue.length;
+    var shown = G.inCount != null ? Math.max(G.inCount + pendingNew, inLocal) : inLocal;
+    $('#c-in').textContent = shown;
+    $('#c-of').textContent = 'of ' + (G.regCount != null ? G.regCount : reg) + ' registered';
+    var q = $('#queue');
+    if (G.queue.length) { q.style.display = 'block'; q.textContent = G.queue.length + ' check-in' + (G.queue.length > 1 ? 's' : '') + ' saved on this phone, sending when back online'; }
+    else q.style.display = 'none';
+    $('#net').classList.toggle('off', !G.online);
+  }
+
+  /* ---------- results */
+  var autoClose;
+  function openSheet(html, cls) {
+    clearTimeout(autoClose);
+    var r = $('#res'); r.className = 'res ' + (cls || 'plain'); r.innerHTML = html;
+    $('#sheet').classList.add('on');
+    var first = r.querySelector('[data-close]') || r.querySelector('button');
+    if (first) setTimeout(function () { first.focus(); }, 50);
+    $$('[data-close]', r).forEach(function (b) { b.addEventListener('click', closeSheet); });
+  }
+  function closeSheet() { clearTimeout(autoClose); $('#sheet').classList.remove('on'); lastCode = ''; }
+  $('#sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  function bandBlock(g) {
+    var b = BAND[g.c] || BAND.t;
+    return '<div class="big"><span class="sw" style="background:' + b.hex + '"></span><span><b>' + b.name + ' wristband</b><small>Put it on before they walk through</small></span></div>';
+  }
+  function drinkBlock(g) {
+    return g.d === 1
+      ? '<div class="big"><span class="sw" style="background:#F2C9A8;display:grid;place-items:center;font:700 26px var(--sans);color:#3A2C23">2</span><span><b>Give 2 drink tickets</b><small>They chose drinks</small></span></div>'
+      : '<div class="big"><span class="sw" style="background:rgba(255,255,255,.2);display:grid;place-items:center;font:700 22px var(--sans)">0</span><span><b>No drink tickets</b><small>Alcohol free</small></span></div>';
+  }
+  function showWelcome(g) {
+    tone(true);
+    openSheet('<div class="state">Welcome in &middot; ' + OTC.time(g.t) + '</div><h2 id="res-title">' + esc(g.n) + '</h2><p class="co">' + esc(BAND[g.c].co) + '</p>' +
+      bandBlock(g) + drinkBlock(g) + '<div class="acts"><button class="btn block" data-close>Next guest</button></div>', 'ok');
+    autoClose = setTimeout(closeSheet, 7000);
+  }
+  function showAlready(g) {
+    tone(false);
+    openSheet('<div class="state">Stop: already checked in</div><h2 id="res-title">' + esc(g.n) + '</h2><p class="co">' + esc(BAND[g.c].co) + ' &middot; in at ' + OTC.time(g.t) + (g.b ? ', ' + esc(g.b) : '') + '</p>' +
+      '<p class="note">Wearing a ' + BAND[g.c].name.toLowerCase() + ' wristband? They stepped out and came back, so let them in. No drink tickets again.<br>No wristband? Ask for their work ID or invite email, then call the HR desk. A screenshot of a colleague’s pass shows up here.</p>' +
+      '<div class="acts"><button class="btn block" data-close>Done</button></div>', 'warn');
+  }
+  function showUnknown(text) {
+    tone(false);
+    openSheet('<div class="state">Not recognised</div><h2 id="res-title">This isn’t an The Orange Hour pass</h2><p class="note">' + (text ? 'It reads: ' + esc(String(text).slice(0, 60)) + '<br>' : '') + 'Ask for their name and use Find. If they aren’t registered, send them to the HR desk.</p>' +
+      '<div class="acts"><button class="btn block" data-goto-find>Find by name</button><button class="btn block ghost" data-close>Close</button></div>', 'bad');
+    $('[data-goto-find]').addEventListener('click', function () { closeSheet(); tab('find'); $('#q').focus(); });
+  }
+
+  function checkIn(g) {
+    if (g.t) return showAlready(g);
+    g.t = Date.now(); g.b = G.device;
+    G.queue.push({ k: g.k, t: g.t });
+    save(); counts(); showWelcome(g);
+    setTimeout(sync, 300);
+  }
+
+  function normCode(text) {
+    var m = String(text || '').toUpperCase().match(/OTC[^A-Z0-9]?([A-Z0-9]{4})[^A-Z0-9]?([A-Z0-9]{4})/);
+    return m ? 'OTC-' + m[1] + '-' + m[2] : '';
+  }
+  var lastCode = '', lastAt = 0;
+  function handleScan(text) {
+    if ($('#sheet').classList.contains('on')) return;
+    var code = normCode(text);
+    var now = Date.now();
+    if ((code || text) === lastCode && now - lastAt < 4000) return;
+    lastCode = code || text; lastAt = now;
+    if (!code) return showUnknown(text);
+    var g = G.byCode[code];
+    if (!g) return showUnknown(code);
+    checkIn(g);
+  }
+
+  /* ---------- camera */
+  var stream, scanning = false, detector = null, busyFrame = false, canvas = document.createElement('canvas'), cctx = canvas.getContext('2d', { willReadFrequently: true }), frameN = 0, wake;
+  if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; } }
+  function startCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#cam-msg').textContent = 'This browser can’t open the camera. Use Find instead, or open this page in Chrome or Safari.'; return; }
+    $('#b-cam').disabled = true;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
+      stream = s; var v = $('#video'); v.srcObject = s; return v.play();
+    }).then(function () {
+      $('#cam-start').hidden = true; $('#frame').hidden = false; $('#laser').hidden = false;
+      scanning = true; loop();
+      try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }); } catch (e) { }
+      try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { }
+    }).catch(function () {
+      $('#b-cam').disabled = false;
+      $('#cam-msg').textContent = 'Camera access was blocked. Allow the camera for this site in your browser settings, then try again.';
+    });
+  }
+  function stopCam() { scanning = false; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; $('#cam-start').hidden = false; $('#frame').hidden = true; $('#laser').hidden = true; $('#b-cam').disabled = false; }
+  function loop() {
+    if (!scanning) return;
+    var v = $('#video');
+    if (!busyFrame && v.readyState >= 2 && !$('#sheet').classList.contains('on')) {
+      busyFrame = true; frameN++;
+      if (detector) {
+        detector.detect(v).then(function (codes) { busyFrame = false; if (codes && codes.length) handleScan(codes[0].rawValue); }).catch(function () { busyFrame = false; detector = null; });
+      } else {
+        var w = v.videoWidth, h = v.videoHeight, s = Math.min(1, 720 / Math.max(w, h));
+        canvas.width = Math.round(w * s); canvas.height = Math.round(h * s);
+        cctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+        var img = cctx.getImageData(0, 0, canvas.width, canvas.height);
+        var r = jsQR(img.data, img.width, img.height, { inversionAttempts: frameN % 6 === 0 ? 'attemptBoth' : 'dontInvert' });
+        busyFrame = false;
+        if (r && r.data) handleScan(r.data);
+      }
+    }
+    setTimeout(loop, detector ? 90 : 140);
+  }
+  $('#b-cam').addEventListener('click', startCam);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stopCam(); });
+
+  /* ---------- find */
+  function statusPill(g) {
+    if (g.t) return '<span class="st in">In ' + OTC.time(g.t) + '</span>';
+    if (g.k) return '<span class="st reg">Registered</span>';
+    return '<span class="st no">Not registered</span>';
+  }
+  function search() {
+    var q = $('#q').value.trim().toLowerCase();
+    var box = $('#results');
+    if (q.length < 2) { box.innerHTML = '<p class="empty">Type at least two letters.</p>'; return; }
+    var words = q.split(/\s+/);
+    var hits = G.guests.filter(function (g) {
+      var hay = (g.n + ' ' + g.e).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) >= 0; });
+    }).slice(0, 40);
+    if (!hits.length) { box.innerHTML = '<p class="empty">No one on the list matches “' + esc(q) + '”.' + (G.role !== 'usher' ? '<br>Approved by HR? Use Add guest.' : '<br>Send them to the HR desk.') + '</p>'; return; }
+    box.innerHTML = hits.map(function (g, i) {
+      return '<button class="item" data-i="' + G.guests.indexOf(g) + '"><span class="bar" style="background:' + BAND[g.c].hex + '"></span><span><span class="nm">' + esc(g.n) + '</span><br><span class="em">' + esc(g.e || BAND[g.c].co) + '</span></span>' + statusPill(g) + '</button>';
+    }).join('');
+  }
+  $('#q').addEventListener('input', search);
+  $('#results').addEventListener('click', function (e) {
+    var b = e.target.closest('.item'); if (!b) return;
+    var g = G.guests[Number(b.dataset.i)];
+    if (g.k) {
+      if (g.t) return showAlready(g);
+      openSheet('<div class="state" style="color:var(--tan)">Registered</div><h2 id="res-title" style="color:var(--ink)">' + esc(g.n) + '</h2><p class="co" style="color:var(--muted)">' + esc(g.e) + '</p>' +
+        '<p class="note">Check their work ID or invite email matches this name before checking them in by hand.</p>' +
+        '<div class="acts"><button class="btn block" id="b-manual">Check in ' + esc(g.n.split(' ')[0]) + '</button><button class="btn block ghost" data-close>Cancel</button></div>');
+      $('#b-manual').addEventListener('click', function () { closeSheet(); checkIn(g); });
+      return;
+    }
+    if (G.role === 'usher') {
+      openSheet('<div class="state" style="color:var(--warn)">Not registered</div><h2 id="res-title" style="color:var(--ink)">' + esc(g.n) + '</h2><p class="note">They’re on the list but never registered. Send them to the HR desk, where they can be registered on the spot.</p><div class="acts"><button class="btn block" data-close>OK</button></div>');
+      return;
+    }
+    walkinSheet(g);
+  });
+
+  function segValue(name) { var b = $('[data-seg="' + name + '"] [aria-pressed=true]'); return b ? b.dataset.v : ''; }
+  function wireSeg(root) {
+    $$('[data-seg]', root).forEach(function (seg) {
+      seg.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        $$('button', seg).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+  }
+  wireSeg(document);
+
+  function walkinSheet(g) {
+    openSheet('<div class="state" style="color:var(--warn)">Not registered yet</div><h2 id="res-title" style="color:var(--ink)">' + esc(g.n) + '</h2><p class="co" style="color:var(--muted)">' + esc(g.e) + ' &middot; ' + BAND[g.c].co + '</p>' +
+      '<p class="note">Check their work ID, then register them here. They’re checked in straight away.</p>' +
+      '<span class="lbl">Drinks</span><div class="seg" data-seg="w-drinks"><button type="button" aria-pressed="false" data-v="yes">2 drinks</button><button type="button" aria-pressed="false" data-v="no">Alcohol free</button></div>' +
+      '<label class="field"><span>Mobile (optional)</span><input class="in" id="w-phone" type="tel"></label><div class="err" id="w-err" role="alert"></div>' +
+      '<div class="acts"><button class="btn block" id="b-walk">Register and check in</button><button class="btn block ghost" data-close>Cancel</button></div>');
+    wireSeg($('#res'));
+    $('#b-walk').addEventListener('click', function () {
+      var drinks = segValue('w-drinks');
+      if (!drinks) { $('#w-err').textContent = 'Choose drinks or alcohol free.'; return; }
+      var btn = this; btn.disabled = true; btn.textContent = 'Registering';
+      OTC.api('walkin', { pin: G.pin, device: G.device, email: g.e, phone: $('#w-phone').value, drinks: drinks }, { retries: 2 }).then(function (r) {
+        if (!r.ok) throw new Error(r.error);
+        var u = upsert(r.guest); save(); counts(); closeSheet();
+        if (r.status === 'registered' && u.t && u.b !== G.device) showAlready(u); else showWelcome(u);
+      }).catch(function () { btn.disabled = false; btn.textContent = 'Register and check in'; $('#w-err').textContent = 'This needs a connection. Try again when the dot at the top is green.'; });
+    });
+  }
+
+  /* ---------- add guest (HR) */
+  $('#f-add').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('#a-name').value.trim(), drinks = segValue('a-drinks'), err = $('#add-err');
+    err.textContent = '';
+    if (!name) { err.textContent = 'Add their full name.'; return; }
+    if (!drinks) { err.textContent = 'Choose drinks or alcohol free.'; return; }
+    var btn = $('#b-add'); btn.disabled = true; btn.textContent = 'Adding';
+    OTC.api('walkin', { pin: G.pin, device: G.device, add: true, name: name, company: segValue('a-co'), email: $('#a-email').value, phone: $('#a-phone').value, drinks: drinks, note: $('#a-note').value }, { retries: 2 }).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Add and check in';
+      if (!r.ok) throw new Error(r.error);
+      var u = upsert(r.guest); save(); counts();
+      $('#f-add').reset(); $$('[data-seg="a-drinks"] button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      if (r.status === 'registered' && u.t) showAlready(u); else showWelcome(u);
+    }).catch(function (x) { btn.disabled = false; btn.textContent = 'Add and check in'; err.textContent = 'This needs a connection. Try again when the dot at the top is green.'; });
+  });
+
+  /* ---------- tabs */
+  function tab(name) {
+    $$('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === name)); });
+    $$('.panel').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + name); });
+    if (name !== 'scan') stopCam();
+    if (name === 'find') setTimeout(function () { $('#q').focus(); }, 50);
+  }
+  $$('.tab').forEach(function (t) { t.addEventListener('click', function () { tab(t.dataset.tab); }); });
+  $$('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.goto); }); });
+
+  /* ---------- sync */
+  var syncing = false;
+  function sync() {
+    if (syncing || !G.pin) return;
+    syncing = true;
+    var items = G.queue.slice(0, 100);
+    OTC.api('sync', { pin: G.pin, device: G.device, items: items, since: G.since }, { retries: 0, timeout: 15000 }).then(function (r) {
+      if (!r.ok) { if (r.error === 'pin') return signOut('Your PIN no longer works. Ask the team lead for the new one.'); throw new Error(r.error); }
+      var sent = {}; items.forEach(function (i) { sent[i.k + ':' + i.t] = 1; });
+      G.queue = G.queue.filter(function (q) { return !sent[q.k + ':' + q.t]; });
+      (r.results || []).forEach(function (res) {
+        var g = G.byCode[res.k]; if (!g) return;
+        if (res.r === 'already' && res.b !== G.device) {
+          toast('Heads up: ' + g.n + ' was already checked in at ' + OTC.time(res.t) + ' by ' + res.b + '.', 8000);
+        }
+        if (res.t) { g.t = res.t; g.b = res.b; }
+      });
+      (r.updates || []).forEach(upsert);
+      G.since = r.now; G.inCount = r.inCount; G.regCount = r.regCount; G.online = true;
+      save(); counts();
+      if (/^\S/.test($('#q').value) && $('#p-find').classList.contains('on')) search();
+    }).catch(function () { G.online = false; counts(); }).then(function () { syncing = false; });
+  }
+  setInterval(sync, 5000);
+  window.addEventListener('online', sync);
+  window.addEventListener('offline', function () { G.online = false; counts(); });
+
+  /* ---------- sign in and out */
+  function enter() {
+    $('#login').classList.remove('on'); $('#app').classList.add('on');
+    $('#dev-name').textContent = G.device;
+    $('#role-name').textContent = { usher: 'Usher', hr: 'HR desk', lead: 'Team lead' }[G.role];
+    $('#tab-add').hidden = G.role === 'usher';
+    index(); counts(); sync();
+  }
+  function signOut(msg) {
+    stopCam();
+    OTC.store.del('otc_roster'); OTC.store.del('otc_queue');
+    var d = G.device; G = { pin: '', role: '', device: d, guests: [], byCode: {}, byEmail: {}, queue: [], since: 0, inCount: null, regCount: null, online: true };
+    OTC.store.set('otc_gate', { device: d });
+    $('#app').classList.remove('on'); $('#login').classList.add('on');
+    $('#pin').value = ''; $('#login-err').textContent = msg || '';
+  }
+  $('#b-out').addEventListener('click', function () {
+    if (G.queue.length && !confirm(G.queue.length + ' check-ins haven’t been sent yet. Sign out anyway?')) return;
+    signOut();
+  });
+  $('#f-login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pin = $('#pin').value.trim(), device = $('#device').value.trim(), err = $('#login-err'), btn = $('#b-login');
+    err.textContent = '';
+    if (!device) { err.textContent = 'Name this phone, for example Gate 1, Loay.'; return; }
+    if (!pin) { err.textContent = 'Enter your staff PIN.'; return; }
+    btn.disabled = true; btn.textContent = 'Loading the guest list';
+    OTC.api('roster', { pin: pin }, { retries: 3 }).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Start';
+      if (!r.ok) { err.textContent = r.error === 'pin' ? 'That PIN didn’t work.' : 'Something went wrong. Try again.'; return; }
+      G.pin = pin; G.role = r.role; G.device = device; G.guests = r.guests; G.since = r.now; G.queue = OTC.store.get('otc_queue', []);
+      save(); enter();
+    }).catch(function () { btn.disabled = false; btn.textContent = 'Start'; err.textContent = 'No connection. Connect to Wi-Fi or mobile data to load the guest list the first time.'; });
+  });
+
+  // resume: works offline with the list saved on this phone
+  var saved = OTC.store.get('otc_gate', {});
+  if (saved.device) $('#device').value = saved.device;
+  var roster = OTC.store.get('otc_roster', null);
+  if (saved.pin && roster && roster.guests) {
+    G.pin = saved.pin; G.role = saved.role; G.device = saved.device; G.guests = roster.guests; G.since = roster.since || 0; G.queue = OTC.store.get('otc_queue', []);
+    enter();
+  }
+})();
+</script>
+</body>
+</html>
