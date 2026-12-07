@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>The Orange Hour | Gate</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/otc.css?v=12071407">
+<link rel="stylesheet" href="../assets/otc.css?v=12071532">
 <style>
 body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
 .view{display:none}.view.on{display:block}
@@ -43,6 +43,7 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
 .cam .frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 16px 0}
 .cam .laser{position:absolute;left:18%;right:18%;height:2px;background:#F2C9A8;box-shadow:0 0 12px #F2C9A8;top:20%;animation:laser 2.2s ease-in-out infinite}
 @keyframes laser{50%{top:78%}}
+.cam .start[hidden]{display:none}
 .cam .start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#F4E6D8;padding:24px}
 .cam .start p{margin:10px 0 18px;color:#CDB8A6;font-size:14px}
 .help{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 0;font-size:14px;color:var(--muted)}
@@ -154,9 +155,9 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="res-title"><div class="res" id="res"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../assets/config.js?v=12071407"></script>
-<script src="../assets/jsQR.js?v=12071407"></script>
-<script src="../assets/otc.js?v=12071407"></script>
+<script src="../assets/config.js?v=12071532"></script>
+<script src="../assets/jsQR.js?v=12071532"></script>
+<script src="../assets/otc.js?v=12071532"></script>
 <script>
 (function () {
   var $ = OTC.$, $$ = OTC.$$, esc = OTC.esc;
@@ -250,12 +251,12 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
   function showAlready(g) {
     tone(false);
     openSheet('<div class="state">Stop: already checked in</div><h2 id="res-title">' + esc(g.n) + '</h2><p class="co">' + esc(BAND[g.c].co) + ' &middot; in at ' + OTC.time(g.t) + (g.b ? ', ' + esc(g.b) : '') + '</p>' +
-      '<p class="note">Wearing a ' + BAND[g.c].name.toLowerCase() + ' wristband? They stepped out and came back, so let them in. No drink tickets again.<br>No wristband? Ask for their work ID or invite email, then call the HR desk. A screenshot of a colleague’s pass shows up here.</p>' +
+      '<p class="note">Wearing the ' + BAND[g.c].name.toLowerCase() + ' wristband? They stepped out and came back, so let them in. No drink tickets again.<br>No wristband? Ask for their work ID or invite email, then call the HR desk. A screenshot of a colleague’s pass shows up here.</p>' +
       '<div class="acts"><button class="btn block" data-close>Done</button></div>', 'warn');
   }
   function showUnknown(text) {
     tone(false);
-    openSheet('<div class="state">Not recognised</div><h2 id="res-title">This isn’t an The Orange Hour pass</h2><p class="note">' + (text ? 'It reads: ' + esc(String(text).slice(0, 60)) + '<br>' : '') + 'Ask for their name and use Find. If they aren’t registered, send them to the HR desk.</p>' +
+    openSheet('<div class="state">Not recognised</div><h2 id="res-title">This isn’t a pass for The Orange Hour</h2><p class="note">' + (text ? 'It reads: ' + esc(String(text).slice(0, 60)) + '<br>' : '') + 'Ask for their name and use Find. If they aren’t registered, send them to the HR desk.</p>' +
       '<div class="acts"><button class="btn block" data-goto-find>Find by name</button><button class="btn block ghost" data-close>Close</button></div>', 'bad');
     $('[data-goto-find]').addEventListener('click', function () { closeSheet(); tab('find'); $('#q').focus(); });
   }

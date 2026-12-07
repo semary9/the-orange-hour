@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#3A2C23">
 <title>The Orange Hour | Live headcount</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/otc.css?v=12071407">
+<link rel="stylesheet" href="../assets/otc.css?v=12071532">
 <style>
 body{background:var(--sand)}
 .view{display:none}.view.on{display:block}
@@ -16,7 +16,7 @@ body{background:var(--sand)}
 #login h1{font-style:italic;font-size:48px;line-height:1;margin:8px 0 6px}
 #login p{margin:0 0 26px;color:var(--muted)}
 .head{background:var(--ink);color:#F4E6D8;padding:26px 22px 30px}
-.head .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.head .hin{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
 .head h1{color:#fff;font-size:clamp(40px,7vw,76px);line-height:1;font-variant-numeric:lining-nums tabular-nums}
 .head h1 em{font-style:normal;color:#F2C9A8}
 .head h1 small{font-family:var(--sans);font-size:clamp(16px,2.2vw,22px);color:#E9D6C6;font-weight:500;margin-left:6px}
@@ -64,7 +64,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
 
 <section class="view" id="dash">
  <header class="head">
-  <div class="in">
+  <div class="hin">
    <div>
     <div class="kicker" style="color:#CDB8A6">The Orange Hour &nbsp;&middot;&nbsp; Friday 11 December &nbsp;&middot;&nbsp; Nikki Beach</div>
     <h1 style="margin-top:10px"><em id="h-in">0</em><small id="h-of">guests are in</small></h1>
@@ -94,8 +94,8 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
  </main>
 </section>
 
-<script src="../assets/config.js?v=12071407"></script>
-<script src="../assets/otc.js?v=12071407"></script>
+<script src="../assets/config.js?v=12071532"></script>
+<script src="../assets/otc.js?v=12071532"></script>
 <script>
 (function () {
   var $ = OTC.$, pin = '', timer, lastOk = 0;
@@ -110,7 +110,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
     $('#to-come').textContent = 'Still to arrive: ' + n(Math.max(0, s.registered - s.arrived));
     $('#c-reg').textContent = n(s.registered); $('#c-reg-s').textContent = pct(s.registered, s.invited) + '% of ' + n(s.invited) + ' invited';
     $('#c-in').textContent = n(s.arrived); $('#c-in-s').textContent = pct(s.arrived, s.registered) + '% of registered';
-    $('#c-tix').textContent = n(s.tickets); $('#c-tix-s').textContent = n(s.drinkers) + ' registered guests chose drinks';
+    $('#c-tix').textContent = n(s.tickets); $('#c-tix-s').textContent = n(s.drinkers) + (s.drinkers === 1 ? ' registered guest chose drinks' : ' registered guests chose drinks');
     $('#c-walk').textContent = n(s.walkins);
     function rows(c) { return '<div class="r"><span>Invited</span><b>' + n(c.invited) + '</b></div><div class="r"><span>Registered</span><b>' + n(c.registered) + '</b></div><div class="r"><span>Arrived</span><b>' + n(c.arrived) + '</b></div>'; }
     $('#co-t').innerHTML = rows(t); $('#co-i').innerHTML = rows(i);
