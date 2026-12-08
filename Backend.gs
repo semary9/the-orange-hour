@@ -2307,7 +2307,7 @@ var CFG = {
   EVENT: 'The Orange Hour',
   SITE: 'https://theorangehour.notionmktg.ae',
   DEADLINE: '2026-12-10T12:00:00+04:00', // Thursday 10 December, 12:00 Dubai
-  TZ: 'Asia/Dubai',
+  TZ: 'Asia/Dubai', VENUE: 'Nikki Beach Club & Restaurant', MAP: 'https://maps.app.goo.gl/jbYpMDPREYqNTrvD8?g_st=iw', ALC: 'Alcoholic Package', SOFT: 'Soft Drinks Package',
   EVENT_DAY: '2026-12-11',
   GUESTS: 'Guests',
   LOG: 'Log',
@@ -2320,8 +2320,9 @@ var HEADERS = ['Work email', 'Full name', 'Company', 'Registered at', 'Mobile', 
 
 /* ------------------------------------------------------------------ web app entry points */
 
+/** The pages always POST. A GET here means a network or browser dropped the request body, so ask the page to try again. */
 function doGet() {
-  return json_({ ok: true, service: CFG.EVENT + ' registration', time: new Date().toISOString() });
+  return json_({ ok: false, error: 'busy', hint: 'post_only' });
 }
 
 function doPost(e) {
@@ -2365,7 +2366,7 @@ function lookup_(p) {
 function register_(p) {
   var email = normEmail_(p.email);
   if (!validEmail_(email)) return { ok: true, status: 'invalid' };
-  var drinks = p.drinks === 'yes' ? 'Yes' : (p.drinks === 'no' ? 'No' : '');
+  var drinks = p.drinks === 'yes' ? CFG.ALC : (p.drinks === 'no' ? CFG.SOFT : '');
   var phone = cleanPhone_(p.phone);
   if (!drinks) return { ok: false, error: 'drinks' };
   if (!phone) return { ok: false, error: 'phone' };
@@ -2415,7 +2416,7 @@ function pass_(p) {
   var i = findBy_(data.rows, COL.CODE, code);
   if (i < 0) return { ok: true, status: 'not_found' };
   var r = data.rows[i];
-  return { ok: true, status: 'ok', code: code, name: String(r[COL.NAME - 1]), first: first_(r), company: company_(r), band: band_(company_(r)), drinks: r[COL.DRINKS - 1] === 'Yes' };
+  return { ok: true, status: 'ok', code: code, name: String(r[COL.NAME - 1]), first: first_(r), company: company_(r), band: band_(company_(r)), drinks: alc_(r[COL.DRINKS - 1]) };
 }
 
 /* ------------------------------------------------------------------ staff actions */
@@ -2465,7 +2466,7 @@ function sync_(p) {
         }
         var t = Math.min(Number(items[n].t) || now, now);
         var at = new Date(t);
-        var tickets = r[COL.DRINKS - 1] === 'Yes' ? 2 : 0;
+        var tickets = alc_(r[COL.DRINKS - 1]) ? 2 : 0;
         data.sh.getRange(i + 2, COL.IN_AT, 1, 3).setValues([[at, device, tickets]]);
         r[COL.IN_AT - 1] = at; r[COL.IN_BY - 1] = device; r[COL.TICKETS - 1] = tickets;
         results.push({ k: code, r: 'ok', t: t, b: device });
@@ -2499,7 +2500,7 @@ function sync_(p) {
 function walkin_(p) {
   staff_(p, ['hr', 'lead']);
   var device = cleanText_(p.device, 40) || 'HR desk';
-  var drinks = p.drinks === 'yes' ? 'Yes' : (p.drinks === 'no' ? 'No' : '');
+  var drinks = p.drinks === 'yes' ? CFG.ALC : (p.drinks === 'no' ? CFG.SOFT : '');
   if (!drinks) return { ok: false, error: 'drinks' };
   var phone = cleanPhone_(p.phone) || '';
   var lock = LockService.getScriptLock();
@@ -2515,7 +2516,7 @@ function walkin_(p) {
       if (!name) return { ok: false, error: 'name' };
       var company = /insta/i.test(String(p.company || '')) ? 'Instashop' : 'talabat';
       var code = newCode_(data.rows);
-      var tickets = drinks === 'Yes' ? 2 : 0;
+      var tickets = alc_(drinks) ? 2 : 0;
       var newRow = [email || '', name, company, now, phone, drinks, code, '', 0, now, device, tickets, 'Gate, added by HR', cleanText_(p.note, 200)];
       data.sh.appendRow(newRow);
       SpreadsheetApp.flush();
@@ -2524,7 +2525,7 @@ function walkin_(p) {
     var r = data.rows[i];
     if (r[COL.CODE - 1]) return { ok: true, status: 'registered', guest: guestOut_(r) };
     var code2 = newCode_(data.rows);
-    var t2 = drinks === 'Yes' ? 2 : 0;
+    var t2 = alc_(drinks) ? 2 : 0;
     data.sh.getRange(i + 2, COL.REG_AT, 1, 4).setValues([[now, phone, drinks, code2]]);
     data.sh.getRange(i + 2, COL.IN_AT, 1, 4).setValues([[now, device, t2, 'Gate, registered by HR']]);
     SpreadsheetApp.flush();
@@ -2555,7 +2556,7 @@ function stats_(p) {
     s.invited++; s.byCompany[co].invited++;
     if (r[COL.CODE - 1]) {
       s.registered++; s.byCompany[co].registered++;
-      if (r[COL.DRINKS - 1] === 'Yes') s.drinkers++;
+      if (alc_(r[COL.DRINKS - 1])) s.drinkers++;
       if (!r[COL.MAILED_AT - 1] && String(r[COL.SOURCE - 1]) === 'Online') s.pendingEmails++;
       if (/^Gate/.test(String(r[COL.SOURCE - 1]))) s.walkins++;
     }
@@ -2595,7 +2596,7 @@ function sendPass_(row) {
     first: first,
     company: company_(row),
     band: band_(company_(row)),
-    drinks: row[COL.DRINKS - 1] === 'Yes',
+    drinks: alc_(row[COL.DRINKS - 1]),
     email: to
   });
   var opts = { htmlBody: mail.html, name: CFG.EVENT, inlineImages: { qr: mail.qr } };
@@ -2735,7 +2736,7 @@ function guestOut_(r) {
     e: String(r[COL.EMAIL - 1] || '').trim().toLowerCase(),
     n: String(r[COL.NAME - 1] || ''),
     c: company_(r) === 'Instashop' ? 'i' : 't',
-    d: r[COL.CODE - 1] ? (r[COL.DRINKS - 1] === 'Yes' ? 1 : 0) : null,
+    d: r[COL.CODE - 1] ? (alc_(r[COL.DRINKS - 1]) ? 1 : 0) : null,
     k: String(r[COL.CODE - 1] || ''),
     t: toMs_(r[COL.IN_AT - 1]),
     b: String(r[COL.IN_BY - 1] || '')
@@ -2747,6 +2748,9 @@ function company_(r) {
   var e = String(r[COL.EMAIL - 1] || '').toLowerCase();
   return (c.indexOf('insta') >= 0 || e.indexOf('@instashop') >= 0) ? 'Instashop' : 'talabat';
 }
+
+/** True for the Alcoholic Package. Also accepts the earlier 'Yes' value. */
+function alc_(v) { v = String(v || '').toLowerCase(); return v === 'yes' || v.indexOf('alcoholic') === 0; }
 
 function band_(company) { return company === 'Instashop' ? 'fuchsia' : 'orange'; }
 
@@ -2831,7 +2835,8 @@ function buildPassEmail_(g) {
   var passUrl = site + '/pass/#' + g.code;
   var bandName = g.band === 'fuchsia' ? 'Fuchsia' : 'Orange';
   var bandHex = g.band === 'fuchsia' ? '#D1127A' : '#FF5A00';
-  var drinksLine = g.drinks ? 'Two drink tickets, handed to you at the gate' : 'Alcohol free, no drink tickets';
+  var drinksLine = g.drinks ? CFG.ALC + ': two drink tickets, handed to you at the gate' : CFG.SOFT;
+  var calUrl = site + '/calendar/';
   var SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
   var SANS = "'DM Sans',Arial,Helvetica,sans-serif";
   var INK = '#3A2C23', BODY = '#5A4637', TAN = '#9A6A4A', LINE = '#E6D6C6', CARD = '#FBF7F1', SAND = '#F2E8DD';
@@ -2844,7 +2849,9 @@ function buildPassEmail_(g) {
     'Your personal pass for The Orange Hour: ' + g.code,
     'Open it here: ' + passUrl,
     '',
-    'Friday 11 December, 16:00 to 23:30, Nikki Beach Dubai.',
+    'Friday 11 December, 16:00 to 23:30, ' + CFG.VENUE + ', Dubai.',
+    'Map: ' + CFG.MAP,
+    'Add to Calendar: ' + calUrl,
     'Show the QR code at the arch, with your screen brightness up.',
     '',
     g.name + ', ' + g.company + ', ' + bandName.toLowerCase() + ' wristband',
@@ -2863,7 +2870,7 @@ function buildPassEmail_(g) {
   var html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' + esc(subject) + '</title></head>' +
     '<body style="margin:0;padding:0;background:' + SAND + '">' +
-    '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">Your QR pass for Friday 11 December at Nikki Beach. Show it at the arch.</div>' +
+    '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">Your QR pass for Friday 11 December at ' + esc(CFG.VENUE) + '. Show it at the arch.</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + SAND + '" style="background:' + SAND + '"><tr><td align="center" style="padding:24px 12px 32px">' +
     '<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px;max-width:100%">' +
 
@@ -2887,12 +2894,13 @@ function buildPassEmail_(g) {
     row('Wristband', '<span style="display:inline-block;width:12px;height:12px;border-radius:6px;background:' + bandHex + ';vertical-align:-1px"></span>&nbsp; ' + bandName) +
     row('Drinks', drinksLine) +
     row('When', 'Friday 11 December, 16:00 to 23:30') +
-    row('Where', 'Nikki Beach Dubai') +
+    row('Where', '<a href="' + CFG.MAP + '" target="_blank" style="color:' + INK + ';text-decoration:underline">' + esc(CFG.VENUE) + '</a>, Dubai') +
     '</table></td></tr>' +
 
     '<tr><td align="center" bgcolor="' + CARD + '" style="background:' + CARD + ';padding:22px 28px 6px">' +
     '<a href="' + passUrl + '" target="_blank" style="display:inline-block;background:' + INK + ';color:#FBF5EE;font-family:' + SANS + ';font-size:16px;font-weight:700;line-height:50px;height:50px;padding:0 40px;border-radius:25px;text-decoration:none">Open my pass</a>' +
     '<p style="margin:12px 0 0;font-family:' + SANS + ';font-size:13px;line-height:1.5;color:' + TAN + '">Opens a full screen version, handy at the gate.</p>' +
+    '<p style="margin:16px 0 0"><a href="' + calUrl + '" target="_blank" style="display:inline-block;background:' + CARD + ';color:' + INK + ';border:1.5px solid ' + INK + ';font-family:' + SANS + ';font-size:15px;font-weight:700;line-height:44px;height:44px;padding:0 30px;border-radius:24px;text-decoration:none">Add to Calendar</a></p>' +
     '</td></tr>' +
 
     '<tr><td bgcolor="' + CARD + '" style="background:' + CARD + ';border-radius:0 0 18px 18px;padding:24px 36px 32px">' +
