@@ -213,7 +213,7 @@ a.btn{text-decoration:none;box-sizing:border-box}
 .dot{width:14px;height:14px;border-radius:50%;flex:none}
 .dot.orange{background:var(--orange)}.dot.fuchsia{background:var(--fuchsia)}
 .opts{display:grid;gap:10px}
-.opt{position:relative;display:flex;gap:14px;align-items:flex-start;width:100%;padding:14px 44px 14px 14px;text-align:left;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.opt{position:relative;display:flex;gap:14px;align-items:center;width:100%;padding:14px 44px 14px 14px;text-align:left;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
 .opt:hover{border-color:var(--apricot)}
 .opt:focus-visible{outline:3px solid var(--apricot);outline-offset:2px}
 .opt[aria-checked=true]{border-color:var(--orange);background:#FFF4EC;transform:translateY(-1px);box-shadow:0 8px 20px rgba(255,90,0,.14)}
@@ -222,7 +222,7 @@ a.btn{text-decoration:none;box-sizing:border-box}
 .opt .ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .opt b{display:block;font-size:16px;line-height:1.3;margin-top:1px}
 .opt small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--muted)}
-.opt .tick{position:absolute;right:14px;top:15px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;transition:all .2s}
+.opt .tick{position:absolute;right:14px;top:calc(50% - 11px);width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;transition:all .2s}
 .opt[aria-checked=true] .tick{background:var(--orange);border-color:var(--orange)}
 .opt .tick svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3;opacity:0}
 .opt[aria-checked=true] .tick svg{opacity:1}
@@ -359,12 +359,12 @@ a.btn{text-decoration:none;box-sizing:border-box}
       <div class="opts">
        <button type="button" class="opt" role="radio" aria-checked="false" data-drinks="yes">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12l-1 7a5 5 0 0 1-10 0L6 3z"/><path d="M12 15v6M8 21h8"/></svg></span>
-        <span><b>Alcoholic Package</b><small>You&rsquo;ll get two drink tickets at the gate.</small></span>
+        <span><b>Alcoholic Package</b></span>
         <span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
        </button>
        <button type="button" class="opt" role="radio" aria-checked="false" data-drinks="no">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3h10l-1.5 17a1.5 1.5 0 0 1-1.5 1h-4.5A1.5 1.5 0 0 1 8 20L7 3z"/><path d="M7.5 8h9"/></svg></span>
-        <span><b>Soft Drinks Package</b><small>No drink tickets needed.</small></span>
+        <span><b>Soft Drinks Package</b></span>
         <span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
        </button>
       </div>
@@ -417,8 +417,8 @@ a.btn{text-decoration:none;box-sizing:border-box}
 <button class="go" id="go" type="button">Register now<small>Takes one minute</small></button>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
-<script src="assets/config.js?v=12080942"></script>
-<script src="assets/otc.js?v=12080942"></script>
+<script src="assets/config.js?v=12081236"></script>
+<script src="assets/otc.js?v=12081236"></script>
 <script>
 /* ---------- the scene ---------- */
 (function () {
