@@ -2835,7 +2835,7 @@ function buildPassEmail_(g) {
   var passUrl = site + '/pass/#' + g.code;
   var bandName = g.band === 'fuchsia' ? 'Fuchsia' : 'Orange';
   var bandHex = g.band === 'fuchsia' ? '#D1127A' : '#FF5A00';
-  var drinksLine = g.drinks ? CFG.ALC + ': two drink tickets, handed to you at the gate' : CFG.SOFT;
+  var drinksLine = g.drinks ? CFG.ALC : CFG.SOFT;
   var calUrl = site + '/calendar/';
   var SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
   var SANS = "'DM Sans',Arial,Helvetica,sans-serif";
