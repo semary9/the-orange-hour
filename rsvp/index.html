@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3A2C23">
+<title>The Orange Hour: RSVPs</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/otc.css?v=12081348">
+<style>
+body{background:var(--sand)}
+.view{display:none}.view.on{display:block}
+#login .box{max-width:400px;margin:0 auto;padding:44px 22px}
+#login h1{font-style:italic;font-size:48px;line-height:1;margin:8px 0 6px}
+#login p{margin:0 0 26px;color:var(--muted)}
+.head{background:var(--ink);color:#F4E6D8;padding:26px 22px 30px}
+.head .hin{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.head h1{color:#fff;font-size:clamp(40px,7vw,76px);line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.head h1 em{font-style:normal;color:#F2C9A8}
+.head h1 small{font-family:var(--sans);font-size:clamp(16px,2.2vw,22px);color:#E9D6C6;font-weight:500;margin-left:6px}
+.live{display:inline-flex;align-items:center;gap:10px;font-size:14px;background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px}
+.live i{width:10px;height:10px;border-radius:50%;background:#4CC38A}
+.live.off i{background:#F0A23B}
+.prog{max-width:1180px;margin:18px auto 0;height:18px;border-radius:18px;background:rgba(255,255,255,.1);overflow:hidden;display:flex}
+.prog span{height:100%;transition:width .8s var(--ease)}
+.legend{max-width:1180px;margin:10px auto 0;display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#E9D6C6}
+.legend b{display:inline-block;width:18px;height:10px;border-radius:5px;margin-right:6px;vertical-align:0}
+main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:var(--cream);border-radius:20px;padding:18px 20px;border:1.5px solid var(--line)}
+.card .k{font:700 11px/1.2 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--tan)}
+.card .v{font-family:var(--serif);font-size:46px;line-height:1.05;color:var(--ink);margin-top:6px;font-variant-numeric:lining-nums tabular-nums}
+.card .s{font-size:14px;color:var(--muted);margin-top:2px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.co h3{font-size:26px;display:flex;align-items:center;gap:10px}
+.co .rows{margin-top:10px}
+.co .r{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.co .r b{color:var(--ink);font-variant-numeric:tabular-nums}
+.chart{margin-top:14px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:200px;margin-top:14px}
+.bar{flex:1;display:flex;flex-direction:column-reverse;min-width:0;height:100%}
+.bar span{display:block;width:100%;transition:height .6s var(--ease)}
+.bar span:first-child{border-radius:0 0 4px 4px}
+.ticks{display:flex;gap:4px;margin-top:6px;font-size:11px;color:var(--muted)}
+.ticks span{flex:1;text-align:center;min-width:0}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+</style>
+</head>
+<body>
+<section class="view on" id="login">
+ <div class="box">
+  <div class="kicker">The Orange Hour &nbsp;&middot;&nbsp; RSVPs</div>
+  <h1>RSVP dashboard</h1>
+  <p>Enter the Lead or HR PIN to open it.</p>
+  <form id="f" novalidate>
+   <label class="field"><span>Staff PIN</span><input class="in" id="pin" type="password" inputmode="numeric" autocomplete="off" required></label>
+   <div class="err" id="err" role="alert"></div>
+   <button class="btn block" id="go" type="submit" style="margin-top:8px">Open</button>
+  </form>
+ </div>
+</section>
+
+<section class="view" id="dash">
+ <header class="head">
+  <div class="hin">
+   <div>
+    <div class="kicker" style="color:#CDB8A6">The Orange Hour &nbsp;&middot;&nbsp; RSVPs &nbsp;&middot;&nbsp; Friday 11 December</div>
+    <h1 style="margin-top:10px"><em id="h-in">0</em><small id="h-of">have registered</small></h1>
+   </div>
+   <div class="live" id="live"><i></i><span id="upd">Connecting</span></div>
+  </div>
+  <div class="prog" aria-hidden="true"><span id="p-t" style="background:#FF5A00;width:0"></span><span id="p-i" style="background:#D1127A;width:0"></span></div>
+  <div class="legend"><span><b style="background:#FF5A00"></b>talabat registered</span><span><b style="background:#D1127A"></b>Instashop registered</span><span id="to-come"></span></div>
+ </header>
+ <main>
+  <div class="grid">
+   <div class="card"><div class="k">Registered</div><div class="v" id="c-reg">0</div><div class="s" id="c-reg-s"></div></div>
+   <div class="card"><div class="k">Not registered yet</div><div class="v" id="c-no">0</div><div class="s" id="c-no-s"></div></div>
+   <div class="card"><div class="k">Alcoholic Package</div><div class="v" id="c-alc">0</div><div class="s" id="c-alc-s"></div></div>
+   <div class="card"><div class="k">Soft Drinks Package</div><div class="v" id="c-soft">0</div><div class="s" id="c-soft-s"></div></div>
+  </div>
+  <div class="split">
+   <div class="card co"><h3><span class="dot orange"></span>talabat</h3><div class="rows" id="co-t"></div></div>
+   <div class="card co"><h3><span class="dot fuchsia"></span>Instashop</h3><div class="rows" id="co-i"></div></div>
+  </div>
+  <p class="note" id="note"></p>
+ </main>
+</section>
+
+<script src="../assets/config.js?v=12081348"></script>
+<script src="../assets/otc.js?v=12081348"></script>
+<script>
+(function () {
+  var $ = OTC.$, pin = '', timer, lastOk = 0;
+  function n(x) { return Number(x || 0).toLocaleString('en-GB'); }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function render(s) {
+    var t = s.byCompany.talabat, i = s.byCompany.Instashop, soft = Math.max(0, s.registered - s.drinkers), left = Math.max(0, s.invited - s.registered);
+    $('#h-in').textContent = n(s.registered);
+    $('#h-of').textContent = 'of ' + n(s.invited) + ' invited have registered';
+    $('#p-t').style.width = (s.invited ? t.registered / s.invited * 100 : 0) + '%';
+    $('#p-i').style.width = (s.invited ? i.registered / s.invited * 100 : 0) + '%';
+    $('#to-come').textContent = 'Response so far: ' + pct(s.registered, s.invited) + '%';
+    $('#c-reg').textContent = n(s.registered); $('#c-reg-s').textContent = pct(s.registered, s.invited) + '% of ' + n(s.invited) + ' invited';
+    $('#c-no').textContent = n(left); $('#c-no-s').textContent = pct(left, s.invited) + '% of invited';
+    $('#c-alc').textContent = n(s.drinkers); $('#c-alc-s').textContent = pct(s.drinkers, s.registered) + '% of registered';
+    $('#c-soft').textContent = n(soft); $('#c-soft-s').textContent = pct(soft, s.registered) + '% of registered';
+    function rows(c) { return '<div class="r"><span>Invited</span><b>' + n(c.invited) + '</b></div><div class="r"><span>Registered</span><b>' + n(c.registered) + '</b></div><div class="r"><span>Not yet</span><b>' + n(Math.max(0, c.invited - c.registered)) + '</b></div><div class="r"><span>Response</span><b>' + pct(c.registered, c.invited) + '%</b></div>'; }
+    $('#co-t').innerHTML = rows(t); $('#co-i').innerHTML = rows(i);
+    var closes = new Date(s.deadline).getTime();
+    $('#note').textContent = (s.now < closes ? 'Registration is open until Thursday 10 December at 12:00. ' : 'Registration closed on Thursday 10 December at 12:00. ') +
+      (s.pendingEmails ? n(s.pendingEmails) + ' pass emails are waiting to send and retry automatically. ' : 'All pass emails have been sent. ') + 'Updates every 15 seconds. Names are in the guest list sheet.';
+    lastOk = Date.now(); $('#live').classList.remove('off'); $('#upd').textContent = 'Live, updated ' + OTC.time(lastOk);
+  }
+  function load() {
+    OTC.api('stats', { pin: pin }, { retries: 1, timeout: 20000 }).then(function (r) {
+      if (!r.ok) { if (r.error === 'pin') { clearInterval(timer); location.reload(); } return; }
+      render(r.stats);
+    }).catch(function () { $('#live').classList.add('off'); $('#upd').textContent = lastOk ? 'Offline, last update ' + OTC.time(lastOk) : 'Offline'; });
+  }
+  $('#f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = $('#pin').value.trim(), btn = $('#go');
+    if (!p) return;
+    btn.disabled = true; btn.textContent = 'Opening';
+    OTC.api('stats', { pin: p }, { retries: 2 }).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Open';
+      if (!r.ok) { $('#err').textContent = r.error === 'pin' ? 'That PIN doesn’t open the live view.' : 'Something went wrong. Try again.'; return; }
+      pin = p; try { sessionStorage.setItem('otc_live', p); } catch (x) { }
+      $('#login').classList.remove('on'); $('#dash').classList.add('on');
+      render(r.stats); timer = setInterval(load, 15000);
+    }).catch(function () { btn.disabled = false; btn.textContent = 'Open'; $('#err').textContent = 'No connection. Try again.'; });
+  });
+  try { var s = sessionStorage.getItem('otc_live'); if (s) { $('#pin').value = s; $('#f').requestSubmit ? $('#f').requestSubmit() : $('#go').click(); } } catch (x) { }
+})();
+</script>
+</body>
+</html>
