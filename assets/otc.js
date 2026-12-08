@@ -22,6 +22,8 @@
         return r.json();
       }).then(function (j) {
         if (j && j.error === 'busy') throw new Error('busy');
+        /* This reply means the request arrived without its content (a network turned it into a plain page load). Try again. */
+        if (!j || typeof j !== 'object' || j.service) throw new Error('bad_reply');
         return j;
       }).catch(function (e) {
         clearTimeout(timer);
@@ -67,8 +69,8 @@
   OTC.ics = function () {
     var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//notion//The Orange Hour//EN', 'BEGIN:VEVENT',
       'UID:the-orange-hour-2026@notionmktg.ae', 'DTSTAMP:20261204T000000Z', 'DTSTART:20261211T120000Z', 'DTEND:20261211T193000Z',
-      'SUMMARY:The Orange Hour, talabat and Instashop year end party', 'LOCATION:Nikki Beach Dubai',
-      'DESCRIPTION:Bring the QR pass from your email. Doors open at 16:00. Beach casual, come as you are.', 'END:VEVENT', 'END:VCALENDAR'];
+      'SUMMARY:The Orange Hour, talabat and Instashop year end party', 'LOCATION:Nikki Beach Club & Restaurant\\, Dubai', 'URL:https://maps.app.goo.gl/jbYpMDPREYqNTrvD8?g_st=iw',
+      'DESCRIPTION:Bring the QR pass from your email. Doors open at 16:00. Beach casual\\, come as you are. Map: https://maps.app.goo.gl/jbYpMDPREYqNTrvD8?g_st=iw', 'END:VEVENT', 'END:VCALENDAR'];
     var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'The-Orange-Hour.ics';

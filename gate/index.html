@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>The Orange Hour | Gate</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/otc.css?v=12071532">
+<link rel="stylesheet" href="../assets/otc.css?v=12080942">
 <style>
 body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
 .view{display:none}.view.on{display:block}
@@ -61,7 +61,7 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
 .empty{color:var(--muted);font-size:14px;text-align:center;padding:24px 8px}
 /* forms */
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
-.seg button{height:50px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700;color:var(--ink);cursor:pointer}
+.seg button{min-height:50px;padding:6px 8px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14.5px;line-height:1.15;color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .lbl{display:block;font-weight:500;color:var(--ink);margin:0 0 6px}
 /* result sheet */
@@ -141,8 +141,8 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
    <div class="seg" data-seg="a-co"><button type="button" aria-pressed="true" data-v="talabat">talabat</button><button type="button" aria-pressed="false" data-v="Instashop">Instashop</button></div>
    <label class="field"><span>Work email (optional)</span><input class="in" id="a-email" type="email" autocapitalize="off" spellcheck="false"></label>
    <label class="field"><span>Mobile (optional)</span><input class="in" id="a-phone" type="tel"></label>
-   <span class="lbl">Drinks</span>
-   <div class="seg" data-seg="a-drinks"><button type="button" aria-pressed="false" data-v="yes">2 drinks</button><button type="button" aria-pressed="false" data-v="no">Alcohol free</button></div>
+   <span class="lbl">Drinks package</span>
+   <div class="seg" data-seg="a-drinks"><button type="button" aria-pressed="false" data-v="yes">Alcoholic Package</button><button type="button" aria-pressed="false" data-v="no">Soft Drinks Package</button></div>
    <label class="field"><span>Note (optional)</span><input class="in" id="a-note" maxlength="200" placeholder="Who approved them, why"></label>
    <div class="err" id="add-err" role="alert"></div>
    <button class="btn block" id="b-add" type="submit">Add and check in</button>
@@ -155,9 +155,9 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="res-title"><div class="res" id="res"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../assets/config.js?v=12071532"></script>
-<script src="../assets/jsQR.js?v=12071532"></script>
-<script src="../assets/otc.js?v=12071532"></script>
+<script src="../assets/config.js?v=12080942"></script>
+<script src="../assets/jsQR.js?v=12080942"></script>
+<script src="../assets/otc.js?v=12080942"></script>
 <script>
 (function () {
   var $ = OTC.$, $$ = OTC.$$, esc = OTC.esc;
@@ -239,8 +239,8 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
   }
   function drinkBlock(g) {
     return g.d === 1
-      ? '<div class="big"><span class="sw" style="background:#F2C9A8;display:grid;place-items:center;font:700 26px var(--sans);color:#3A2C23">2</span><span><b>Give 2 drink tickets</b><small>They chose drinks</small></span></div>'
-      : '<div class="big"><span class="sw" style="background:rgba(255,255,255,.2);display:grid;place-items:center;font:700 22px var(--sans)">0</span><span><b>No drink tickets</b><small>Alcohol free</small></span></div>';
+      ? '<div class="big"><span class="sw" style="background:#F2C9A8;display:grid;place-items:center;font:700 26px var(--sans);color:#3A2C23">2</span><span><b>Give 2 drink tickets</b><small>Alcoholic Package</small></span></div>'
+      : '<div class="big"><span class="sw" style="background:rgba(255,255,255,.2);display:grid;place-items:center;font:700 22px var(--sans)">0</span><span><b>No drink tickets</b><small>Soft Drinks Package</small></span></div>';
   }
   function showWelcome(g) {
     tone(true);
@@ -380,13 +380,13 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
   function walkinSheet(g) {
     openSheet('<div class="state" style="color:var(--warn)">Not registered yet</div><h2 id="res-title" style="color:var(--ink)">' + esc(g.n) + '</h2><p class="co" style="color:var(--muted)">' + esc(g.e) + ' &middot; ' + BAND[g.c].co + '</p>' +
       '<p class="note">Check their work ID, then register them here. They’re checked in straight away.</p>' +
-      '<span class="lbl">Drinks</span><div class="seg" data-seg="w-drinks"><button type="button" aria-pressed="false" data-v="yes">2 drinks</button><button type="button" aria-pressed="false" data-v="no">Alcohol free</button></div>' +
+      '<span class="lbl">Drinks package</span><div class="seg" data-seg="w-drinks"><button type="button" aria-pressed="false" data-v="yes">Alcoholic Package</button><button type="button" aria-pressed="false" data-v="no">Soft Drinks Package</button></div>' +
       '<label class="field"><span>Mobile (optional)</span><input class="in" id="w-phone" type="tel"></label><div class="err" id="w-err" role="alert"></div>' +
       '<div class="acts"><button class="btn block" id="b-walk">Register and check in</button><button class="btn block ghost" data-close>Cancel</button></div>');
     wireSeg($('#res'));
     $('#b-walk').addEventListener('click', function () {
       var drinks = segValue('w-drinks');
-      if (!drinks) { $('#w-err').textContent = 'Choose drinks or alcohol free.'; return; }
+      if (!drinks) { $('#w-err').textContent = 'Choose a drinks package.'; return; }
       var btn = this; btn.disabled = true; btn.textContent = 'Registering';
       OTC.api('walkin', { pin: G.pin, device: G.device, email: g.e, phone: $('#w-phone').value, drinks: drinks }, { retries: 2 }).then(function (r) {
         if (!r.ok) throw new Error(r.error);
@@ -402,7 +402,7 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
     var name = $('#a-name').value.trim(), drinks = segValue('a-drinks'), err = $('#add-err');
     err.textContent = '';
     if (!name) { err.textContent = 'Add their full name.'; return; }
-    if (!drinks) { err.textContent = 'Choose drinks or alcohol free.'; return; }
+    if (!drinks) { err.textContent = 'Choose a drinks package.'; return; }
     var btn = $('#b-add'); btn.disabled = true; btn.textContent = 'Adding';
     OTC.api('walkin', { pin: G.pin, device: G.device, add: true, name: name, company: segValue('a-co'), email: $('#a-email').value, phone: $('#a-phone').value, drinks: drinks, note: $('#a-note').value }, { retries: 2 }).then(function (r) {
       btn.disabled = false; btn.textContent = 'Add and check in';

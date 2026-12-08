@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#3A2C23">
 <title>The Orange Hour | Live headcount</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/otc.css?v=12071532">
+<link rel="stylesheet" href="../assets/otc.css?v=12080942">
 <style>
 body{background:var(--sand)}
 .view{display:none}.view.on{display:block}
@@ -66,7 +66,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
  <header class="head">
   <div class="hin">
    <div>
-    <div class="kicker" style="color:#CDB8A6">The Orange Hour &nbsp;&middot;&nbsp; Friday 11 December &nbsp;&middot;&nbsp; Nikki Beach</div>
+    <div class="kicker" style="color:#CDB8A6">The Orange Hour &nbsp;&middot;&nbsp; Friday 11 December &nbsp;&middot;&nbsp; Nikki Beach Club &amp; Restaurant</div>
     <h1 style="margin-top:10px"><em id="h-in">0</em><small id="h-of">guests are in</small></h1>
    </div>
    <div class="live" id="live"><i></i><span id="upd">Connecting</span></div>
@@ -94,8 +94,8 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
  </main>
 </section>
 
-<script src="../assets/config.js?v=12071532"></script>
-<script src="../assets/otc.js?v=12071532"></script>
+<script src="../assets/config.js?v=12080942"></script>
+<script src="../assets/otc.js?v=12080942"></script>
 <script>
 (function () {
   var $ = OTC.$, pin = '', timer, lastOk = 0;
@@ -110,7 +110,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
     $('#to-come').textContent = 'Still to arrive: ' + n(Math.max(0, s.registered - s.arrived));
     $('#c-reg').textContent = n(s.registered); $('#c-reg-s').textContent = pct(s.registered, s.invited) + '% of ' + n(s.invited) + ' invited';
     $('#c-in').textContent = n(s.arrived); $('#c-in-s').textContent = pct(s.arrived, s.registered) + '% of registered';
-    $('#c-tix').textContent = n(s.tickets); $('#c-tix-s').textContent = n(s.drinkers) + (s.drinkers === 1 ? ' registered guest chose drinks' : ' registered guests chose drinks');
+    $('#c-tix').textContent = n(s.tickets); $('#c-tix-s').textContent = n(s.drinkers) + (s.drinkers === 1 ? ' registered guest chose the Alcoholic Package' : ' registered guests chose the Alcoholic Package');
     $('#c-walk').textContent = n(s.walkins);
     function rows(c) { return '<div class="r"><span>Invited</span><b>' + n(c.invited) + '</b></div><div class="r"><span>Registered</span><b>' + n(c.registered) + '</b></div><div class="r"><span>Arrived</span><b>' + n(c.arrived) + '</b></div>'; }
     $('#co-t').innerHTML = rows(t); $('#co-i').innerHTML = rows(i);
@@ -121,7 +121,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
     $('#ticks').innerHTML = s.slots.map(function (x, k) { return '<span>' + (k % 4 === 2 ? OTC.time(x.t) : '') + '</span>'; }).join('');
     var closes = new Date(s.deadline).getTime();
     $('#note').textContent = (s.now < closes ? 'Registration is open until Thursday 10 December at 12:00. ' : 'Registration closed on Thursday 10 December at 12:00. ') +
-      (s.pendingEmails ? n(s.pendingEmails) + ' pass emails are waiting to send and retry automatically. ' : '') + 'Drink choices are shown as totals only.';
+      (s.pendingEmails ? n(s.pendingEmails) + ' pass emails are waiting to send and retry automatically. ' : '') + 'Drinks packages are shown as totals only.';
     lastOk = Date.now(); $('#live').classList.remove('off'); $('#upd').textContent = 'Live, updated ' + OTC.time(lastOk);
   }
   function load() {

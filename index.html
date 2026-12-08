@@ -7,9 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FFCB8A">
 <title>The Orange Hour | Register for your pass</title>
-<meta name="description" content="Register with your talabat or Instashop work email to get your pass for The Orange Hour, Friday 11 December at Nikki Beach Dubai.">
+<meta name="description" content="Register with your talabat or Instashop work email to get your pass for The Orange Hour, Friday 11 December at Nikki Beach Club &amp; Restaurant, Dubai.">
 <meta property="og:title" content="The Orange Hour">
-<meta property="og:description" content="Let the sun set on 2026, together. Friday 11 December, Nikki Beach Dubai. Register for your pass by Thursday 12:00.">
+<meta property="og:description" content="Let the sun set on 2026, together. Friday 11 December, Nikki Beach Club &amp; Restaurant, Dubai. Register for your pass by Thursday 12:00.">
 <meta property="og:image" content="https://theorangehour.notionmktg.ae/assets/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -37,7 +37,7 @@
   --ease:cubic-bezier(.2,.8,.2,1)
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip}
 body{margin:0;background:#0E0A1F;color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input{font:inherit}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -132,7 +132,12 @@ button,input{font:inherit}
 .cue svg{display:block;width:22px;height:22px;margin:8px auto 0;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:bob 1.5s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(7px)}}
 .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
-.pills span{padding:8px 15px;border-radius:999px;border:1.5px solid rgba(255,246,234,.6);background:rgba(60,10,40,.16);font:700 13px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.pills>span,.pills>a{padding:8px 15px;border-radius:999px;border:1.5px solid rgba(255,246,234,.6);background:rgba(60,10,40,.16);font:700 13px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.pills>a{display:inline-flex;align-items:center;gap:7px;color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;pointer-events:auto;white-space:normal;max-width:100%;transition:background .2s}
+.pills>a:hover{background:rgba(255,246,234,.24)}
+.pills svg,.calbtn svg,.venue svg,.mini svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.calbtn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:11px 20px;border-radius:999px;background:var(--cream);color:#3A1626;font:700 14px/1 var(--sans);letter-spacing:.04em;text-decoration:none;text-shadow:none;pointer-events:auto;box-shadow:0 8px 22px rgba(60,10,40,.22);transition:transform .15s}
+.calbtn:hover{transform:translateY(-1px)}
 .cd{display:flex;gap:10px;margin-top:20px}
 .cd div{min-width:68px;padding:10px 6px 9px;border-radius:16px;border:1.5px solid rgba(255,246,234,.4);background:rgba(60,10,40,.2)}
 .cd b{display:block;font:700 40px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
@@ -160,12 +165,20 @@ button,input{font:inherit}
   mask:radial-gradient(circle 14px at 0 0,#0000 13.5px,#000 14.5px),radial-gradient(circle 14px at 100% 0,#0000 13.5px,#000 14.5px);mask-composite:intersect}
 .pass-stub::before{content:"";position:absolute;left:24px;right:24px;top:-1px;border-top:2px dashed #D6BFA8}
 .pass-logo{display:block;width:min(70%,300px);height:auto;margin:0 auto 18px}
-.facts{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr)}
+.facts{display:grid;grid-template-columns:1fr 1fr;max-width:340px;margin:0 auto}
 .fact{display:flex;flex-direction:column;align-items:center;gap:4px}
 .fact+.fact{border-left:1.5px solid var(--line)}
 .fact small{font:700 11px/1.2 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:var(--rust);white-space:nowrap}
 .fact b{font:700 clamp(21px,6.4vw,31px)/1 var(--serif);font-variant-numeric:lining-nums;white-space:nowrap}
-.until{margin:14px 0 0;font:600 13px/1.5 var(--sans);color:var(--muted);text-wrap:balance}
+.venue{display:flex;flex-direction:column;align-items:center;gap:5px;margin:14px auto 0;padding-top:14px;border-top:1.5px solid var(--line);max-width:340px;color:var(--ink);text-decoration:none}
+.venue small{font:700 11px/1.2 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:var(--rust)}
+.venue b{display:inline-flex;align-items:center;gap:7px;font:700 clamp(20px,5.6vw,25px)/1.15 var(--serif);text-wrap:balance}
+.venue b span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:var(--rust)}
+.venue svg{width:18px;height:18px;color:var(--rust)}
+.venue:hover b span{text-decoration-color:var(--orange)}
+.mini{display:flex;width:fit-content;align-items:center;gap:8px;margin:12px auto 0;padding:9px 16px;border:1.5px solid var(--line);border-radius:999px;background:rgba(255,255,255,.55);color:var(--ink);font:700 13px/1 var(--sans);letter-spacing:.03em;text-decoration:none;transition:background .2s,border-color .2s}
+.mini:hover{background:#fff;border-color:var(--rust)}
+.until{margin:12px 0 0;font:600 13px/1.5 var(--sans);color:var(--muted);text-wrap:balance}
 
 .step{display:none}.step.on{display:block;animation:in .45s var(--ease) both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -187,6 +200,7 @@ button,input{font:inherit}
 .btn:active{transform:scale(.985)}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn[disabled]{opacity:.65;cursor:wait}
+a.btn{text-decoration:none;box-sizing:border-box}
 .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-size:16px;height:54px}
 .btn.ghost:hover{background:#fff}
 .btns{display:grid;gap:10px}
@@ -232,7 +246,7 @@ button,input{font:inherit}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none}
 .preview{position:fixed;right:3px;top:42%;writing-mode:vertical-rl;z-index:9;background:rgba(20,10,16,.82);color:#fff;font:600 11px/1 var(--sans);letter-spacing:.04em;padding:10px 5px;border-radius:999px;pointer-events:none;white-space:nowrap}
 
-@media (max-width:430px){.fact small{font-size:9.5px;letter-spacing:.12em}.pass-top{padding-left:10px;padding-right:10px}}
+@media (max-width:430px){.pills{gap:6px;margin-top:16px}.pills>span,.pills>a{font-size:11px;padding:7px 11px;letter-spacing:.08em}.calbtn{margin-top:10px;padding:10px 18px;font-size:13px}.fact small{font-size:9.5px;letter-spacing:.12em}.pass-top{padding-left:10px;padding-right:10px}}
 @media (min-width:900px){
   .panel.mid{padding-top:clamp(80px,17svh,170px)}
   .cd div{min-width:84px}.cd b{font-size:50px}
@@ -288,7 +302,8 @@ button,input{font:inherit}
   </section>
   <section class="panel mid light p4">
    <h2 class="big">Let the sun set on 2026, together.</h2>
-   <div class="pills"><span>Friday 11 December</span><span>Doors open 16:00</span><span>Nikki Beach Dubai</span></div>
+   <div class="pills"><span>Friday 11 December</span><span>Doors open 16:00</span><a href="https://maps.app.goo.gl/jbYpMDPREYqNTrvD8?g_st=iw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Nikki Beach Club &amp; Restaurant</span></a></div>
+   <a class="calbtn" href="calendar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Add to Calendar</span></a>
    <div class="cd" id="cd" aria-hidden="true"><div><b id="cd-d">0</b><small>days</small></div><div><b id="cd-h">00</b><small>hours</small></div><div><b id="cd-m">00</b><small>min</small></div><div><b id="cd-s">00</b><small>sec</small></div></div>
   </section>
   <section class="panel mid light p5">
@@ -306,9 +321,10 @@ button,input{font:inherit}
    <div class="facts">
     <div class="fact"><small>Friday</small><b>11 Dec</b></div>
     <div class="fact"><small>Doors open</small><b>16:00</b></div>
-    <div class="fact"><small>Dubai</small><b>Nikki Beach</b></div>
    </div>
+   <a class="venue" href="https://maps.app.goo.gl/jbYpMDPREYqNTrvD8?g_st=iw" target="_blank" rel="noopener"><small>Dubai</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Nikki Beach Club &amp; Restaurant</span></b></a>
    <p class="until">Until 23:30 &middot; Beach casual, come as you are</p>
+   <a class="mini" href="calendar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Add to Calendar</span></a>
   </div>
 
   <div class="pass-stub" aria-live="polite">
@@ -339,22 +355,22 @@ button,input{font:inherit}
       <p class="err" id="phone-err" role="alert"></p>
      </div>
      <div class="field" role="radiogroup" aria-labelledby="drinks-l" aria-describedby="drinks-err">
-      <span class="lbl" id="drinks-l">Your drinks on the night</span>
+      <span class="lbl" id="drinks-l">Your drinks package</span>
       <div class="opts">
        <button type="button" class="opt" role="radio" aria-checked="false" data-drinks="yes">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12l-1 7a5 5 0 0 1-10 0L6 3z"/><path d="M12 15v6M8 21h8"/></svg></span>
-        <span><b>Yes, include my 2 drinks</b><small>You&rsquo;ll get two drink tickets at the gate.</small></span>
+        <span><b>Alcoholic Package</b><small>You&rsquo;ll get two drink tickets at the gate.</small></span>
         <span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
        </button>
        <button type="button" class="opt" role="radio" aria-checked="false" data-drinks="no">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3h10l-1.5 17a1.5 1.5 0 0 1-1.5 1h-4.5A1.5 1.5 0 0 1 8 20L7 3z"/><path d="M7.5 8h9"/></svg></span>
-        <span><b>No thanks, alcohol free</b><small>No drink tickets needed.</small></span>
+        <span><b>Soft Drinks Package</b><small>No drink tickets needed.</small></span>
         <span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
        </button>
       </div>
       <p class="err" id="drinks-err" role="alert"></p>
      </div>
-     <p class="final"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span>Your drinks choice is final once you register.</span></p>
+     <p class="final"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span>Your package choice is final once you register.</span></p>
      <button class="btn" id="b-details" type="submit">Get my pass</button>
      <button class="link" type="button" data-restart>Not you? Use another email</button>
     </form>
@@ -374,7 +390,7 @@ button,input{font:inherit}
     <p style="font-size:14px">It can take a couple of minutes. Not there? Check your junk folder, then send it again.</p>
     <div class="btns">
      <button class="btn ghost" id="b-resend" type="button">Resend my pass</button>
-     <button class="btn ghost" id="b-cal" type="button">Add to my calendar</button>
+     <a class="btn ghost" id="b-cal" href="calendar/" target="_blank" rel="noopener">Add to Calendar</a>
     </div>
     <p class="status" id="resend-status" role="status"></p>
    </section>
@@ -401,8 +417,8 @@ button,input{font:inherit}
 <button class="go" id="go" type="button">Register now<small>Takes one minute</small></button>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
-<script src="assets/config.js?v=12071532"></script>
-<script src="assets/otc.js?v=12071532"></script>
+<script src="assets/config.js?v=12080942"></script>
+<script src="assets/otc.js?v=12080942"></script>
 <script>
 /* ---------- the scene ---------- */
 (function () {
@@ -688,9 +704,12 @@ button,input{font:inherit}
       if (r.status === 'not_found') return notFound();
       if (r.status === 'registered') return alreadyIn(r.first);
       if (r.status === 'closed') return closed();
+      if (r.status !== 'open') return netError();
+      var company = r.company || (/@instashop\./.test(email) ? 'Instashop' : 'talabat');
+      var band = r.band || (company === 'Instashop' ? 'fuchsia' : 'orange');
       S.first = r.first; fill();
-      $('#band-dot').className = 'dot ' + r.band;
-      $('#band-text').textContent = r.company + ' · ' + r.band + ' wristband';
+      $('#band-dot').className = 'dot ' + band;
+      $('#band-text').textContent = company + ' · ' + band + ' wristband';
       show('s-details');
       var p = $('#phone'); if (!p.value) p.value = '+971 ';
     }).catch(function () { busy(btn, false); netError(); });
@@ -728,6 +747,7 @@ button,input{font:inherit}
       if (r.status === 'closed') return closed();
       if (r.status === 'not_found') return notFound();
       if (r.status === 'registered' && !r.sent) return alreadyIn(r.first);
+      if (r.status !== 'done') return netError();
       S.first = r.first || S.first; fill();
       S.cooldown = Date.now() + 45000;
       show('s-done');
@@ -737,7 +757,6 @@ button,input{font:inherit}
 
   /* 3. done */
   $('#b-resend').addEventListener('click', function () { resend(this, $('#resend-status')); });
-  $('#b-cal').addEventListener('click', OTC.ics);
 
   var q = new URLSearchParams(location.search).get('email');
   if (q) $('#email').value = q;
