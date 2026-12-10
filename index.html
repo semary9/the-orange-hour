@@ -339,7 +339,7 @@ a.btn{text-decoration:none;box-sizing:border-box}
       <p class="err" id="email-err" role="alert"></p>
      </div>
      <button class="btn" id="b-email" type="submit">Register now</button>
-     <p class="small" id="closes">Takes one minute. Closes Thursday 10 December at 12:00.</p>
+     <p class="small" id="closes">Takes one minute. Closes Thursday 10 December at 15:30.</p>
     </form>
    </section>
 
@@ -417,8 +417,8 @@ a.btn{text-decoration:none;box-sizing:border-box}
 <button class="go" id="go" type="button">Register now<small>Takes one minute</small></button>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
-<script src="assets/config.js?v=12100719"></script>
-<script src="assets/otc.js?v=12100719"></script>
+<script src="assets/config.js?v=12100749"></script>
+<script src="assets/otc.js?v=12100749"></script>
 <script>
 /* ---------- the scene ---------- */
 (function () {
@@ -619,8 +619,7 @@ a.btn{text-decoration:none;box-sizing:border-box}
   function closesText() {
     var now = Date.now();
     $('#closes').textContent = now >= DEADLINE ? 'Registration closed on Thursday 10 December at 15:30.'
-      : now >= NOON ? 'Takes one minute. Closes Thursday 10 December at 15:30.'
-      : 'Takes one minute. Closes Thursday 10 December at 12:00.';
+      : 'Takes one minute. Closes Thursday 10 December at 15:30.';
   }
   closesText(); setInterval(closesText, 30000);
 
