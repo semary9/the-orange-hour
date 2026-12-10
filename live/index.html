@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#3A2C23">
 <title>The Orange Hour | Live headcount</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/otc.css?v=12100754">
+<link rel="stylesheet" href="../assets/otc.css?v=12101149">
 <style>
 body{background:var(--sand)}
 .view{display:none}.view.on{display:block}
@@ -94,8 +94,8 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
  </main>
 </section>
 
-<script src="../assets/config.js?v=12100754"></script>
-<script src="../assets/otc.js?v=12100754"></script>
+<script src="../assets/config.js?v=12101149"></script>
+<script src="../assets/otc.js?v=12101149"></script>
 <script>
 (function () {
   var $ = OTC.$, pin = '', timer, lastOk = 0;
@@ -120,7 +120,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
     }).join('');
     $('#ticks').innerHTML = s.slots.map(function (x, k) { return '<span>' + (k % 4 === 2 ? OTC.time(x.t) : '') + '</span>'; }).join('');
     var closes = new Date(s.deadline).getTime();
-    $('#note').textContent = (s.now < closes ? 'Registration is open until Thursday 10 December at 15:30. ' : 'Registration closed on Thursday 10 December at 15:30. ') +
+    $('#note').textContent = (s.now < closes ? 'Registration is open until Thursday 10 December at 17:00. ' : 'Registration closed on Thursday 10 December at 17:00. ') +
       (s.pendingEmails ? n(s.pendingEmails) + ' pass emails are waiting to send and retry automatically. ' : '') + 'Drinks packages are shown as totals only.';
     lastOk = Date.now(); $('#live').classList.remove('off'); $('#upd').textContent = 'Live, updated ' + OTC.time(lastOk);
   }
