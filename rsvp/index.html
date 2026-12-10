@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#3A2C23">
 <title>The Orange Hour: RSVPs</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/otc.css?v=12081348">
+<link rel="stylesheet" href="../assets/otc.css?v=12100719">
 <style>
 body{background:var(--sand)}
 .view{display:none}.view.on{display:block}
@@ -89,8 +89,8 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
  </main>
 </section>
 
-<script src="../assets/config.js?v=12081348"></script>
-<script src="../assets/otc.js?v=12081348"></script>
+<script src="../assets/config.js?v=12100719"></script>
+<script src="../assets/otc.js?v=12100719"></script>
 <script>
 (function () {
   var $ = OTC.$, pin = '', timer, lastOk = 0;
@@ -110,7 +110,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
     function rows(c) { return '<div class="r"><span>Invited</span><b>' + n(c.invited) + '</b></div><div class="r"><span>Registered</span><b>' + n(c.registered) + '</b></div><div class="r"><span>Not yet</span><b>' + n(Math.max(0, c.invited - c.registered)) + '</b></div><div class="r"><span>Response</span><b>' + pct(c.registered, c.invited) + '%</b></div>'; }
     $('#co-t').innerHTML = rows(t); $('#co-i').innerHTML = rows(i);
     var closes = new Date(s.deadline).getTime();
-    $('#note').textContent = (s.now < closes ? 'Registration is open until Thursday 10 December at 12:00. ' : 'Registration closed on Thursday 10 December at 12:00. ') +
+    $('#note').textContent = (s.now < closes ? 'Registration is open until Thursday 10 December at 15:30. ' : 'Registration closed on Thursday 10 December at 15:30. ') +
       (s.pendingEmails ? n(s.pendingEmails) + ' pass emails are waiting to send and retry automatically. ' : 'All pass emails have been sent. ') + 'Updates every 15 seconds. Names are in the guest list sheet.';
     lastOk = Date.now(); $('#live').classList.remove('off'); $('#upd').textContent = 'Live, updated ' + OTC.time(lastOk);
   }
