@@ -2494,47 +2494,64 @@ function sync_(p) {
 }
 
 /**
- * HR at the gate. Registers and checks in someone on the list who never registered,
- * or (add: true) a person HR approves who is not on the list.
+ * At the gate. checkin: false registers someone on the list who never registered and emails their QR pass
+ * (ushers, HR, lead); they are then scanned like everyone else. Without it, HR or the lead registers and
+ * checks in on the spot, or (add: true) adds a person HR approves who is not on the list.
  */
 function walkin_(p) {
-  staff_(p, ['hr', 'lead']);
+  var role = staff_(p, ['usher', 'hr', 'lead']);
+  var emailOnly = p.checkin === false && !p.add; // register and email the QR, the guest is scanned afterwards
+  if (role === 'usher' && !emailOnly) throw { code: 'pin' }; // ushers can only register people already on the list
   var device = cleanText_(p.device, 40) || 'HR desk';
   var drinks = p.drinks === 'yes' ? CFG.ALC : (p.drinks === 'no' ? CFG.SOFT : '');
   if (!drinks) return { ok: false, error: 'drinks' };
   var phone = cleanPhone_(p.phone) || '';
+  var mail = null, out;
   var lock = LockService.getScriptLock();
   lock.waitLock(25000);
   try {
-    var data = readAll_();
-    var email = normEmail_(p.email);
-    var i = email ? findBy_(data.rows, COL.EMAIL, email) : -1;
-    var now = new Date();
-    if (i < 0) {
-      if (!p.add) return { ok: true, status: 'not_found' };
-      var name = cleanText_(p.name, 80);
-      if (!name) return { ok: false, error: 'name' };
-      var company = /insta/i.test(String(p.company || '')) ? 'Instashop' : 'talabat';
-      var code = newCode_(data.rows);
-      var tickets = alc_(drinks) ? 2 : 0;
-      var newRow = [email || '', name, company, now, phone, drinks, code, '', 0, now, device, tickets, 'Gate, added by HR', cleanText_(p.note, 200)];
-      data.sh.appendRow(newRow);
+    out = (function () {
+      var data = readAll_();
+      var email = normEmail_(p.email);
+      var i = email ? findBy_(data.rows, COL.EMAIL, email) : -1;
+      var now = new Date();
+      if (i < 0) {
+        if (!p.add) return { ok: true, status: 'not_found' };
+        var name = cleanText_(p.name, 80);
+        if (!name) return { ok: false, error: 'name' };
+        var company = /insta/i.test(String(p.company || '')) ? 'Instashop' : 'talabat';
+        var code = newCode_(data.rows);
+        var tickets = alc_(drinks) ? 2 : 0;
+        var newRow = [email || '', name, company, now, phone, drinks, code, '', 0, now, device, tickets, 'Gate, added by HR', cleanText_(p.note, 200)];
+        data.sh.appendRow(newRow);
+        SpreadsheetApp.flush();
+        return { ok: true, status: 'added', guest: guestOut_(newRow) };
+      }
+      var r = data.rows[i];
+      if (r[COL.CODE - 1]) return { ok: true, status: 'registered', guest: guestOut_(r) };
+      var code2 = newCode_(data.rows);
+      if (emailOnly) {
+        var src = 'Gate, registered by ' + (role === 'usher' ? 'usher' : 'HR') + ' on ' + device;
+        data.sh.getRange(i + 2, COL.REG_AT, 1, 4).setValues([[now, phone, drinks, code2]]);
+        data.sh.getRange(i + 2, COL.SOURCE).setValue(src);
+        SpreadsheetApp.flush();
+        r[COL.REG_AT - 1] = now; r[COL.PHONE - 1] = phone; r[COL.DRINKS - 1] = drinks; r[COL.CODE - 1] = code2; r[COL.SOURCE - 1] = src;
+        mail = { rowNum: i + 2, row: r.slice() };
+        return { ok: true, status: 'emailed', guest: guestOut_(r) };
+      }
+      var t2 = alc_(drinks) ? 2 : 0;
+      data.sh.getRange(i + 2, COL.REG_AT, 1, 4).setValues([[now, phone, drinks, code2]]);
+      data.sh.getRange(i + 2, COL.IN_AT, 1, 4).setValues([[now, device, t2, 'Gate, registered by HR']]);
       SpreadsheetApp.flush();
-      return { ok: true, status: 'added', guest: guestOut_(newRow) };
-    }
-    var r = data.rows[i];
-    if (r[COL.CODE - 1]) return { ok: true, status: 'registered', guest: guestOut_(r) };
-    var code2 = newCode_(data.rows);
-    var t2 = alc_(drinks) ? 2 : 0;
-    data.sh.getRange(i + 2, COL.REG_AT, 1, 4).setValues([[now, phone, drinks, code2]]);
-    data.sh.getRange(i + 2, COL.IN_AT, 1, 4).setValues([[now, device, t2, 'Gate, registered by HR']]);
-    SpreadsheetApp.flush();
-    r[COL.REG_AT - 1] = now; r[COL.PHONE - 1] = phone; r[COL.DRINKS - 1] = drinks; r[COL.CODE - 1] = code2;
-    r[COL.IN_AT - 1] = now; r[COL.IN_BY - 1] = device; r[COL.TICKETS - 1] = t2;
-    return { ok: true, status: 'checked_in', guest: guestOut_(r) };
+      r[COL.REG_AT - 1] = now; r[COL.PHONE - 1] = phone; r[COL.DRINKS - 1] = drinks; r[COL.CODE - 1] = code2;
+      r[COL.IN_AT - 1] = now; r[COL.IN_BY - 1] = device; r[COL.TICKETS - 1] = t2;
+      return { ok: true, status: 'checked_in', guest: guestOut_(r) };
+    })();
   } finally {
     lock.releaseLock();
   }
+  if (mail) out.sent = sendPassSafe_(mail.rowNum, mail.row);
+  return out;
 }
 
 /** Totals for the live dashboard. Drink choices only ever leave as totals. */
@@ -2622,7 +2639,9 @@ function retryPendingEmails() {
   var sent = 0;
   for (var i = 0; i < data.rows.length && sent < 40; i++) {
     var r = data.rows[i];
-    if (r[COL.CODE - 1] && !r[COL.MAILED_AT - 1] && String(r[COL.SOURCE - 1]) === 'Online' && r[COL.EMAIL - 1]) {
+    var src = String(r[COL.SOURCE - 1]);
+    var due = src === 'Online' || (/^Gate, registered by (usher|HR) on /.test(src) && !r[COL.IN_AT - 1]);
+    if (r[COL.CODE - 1] && !r[COL.MAILED_AT - 1] && due && r[COL.EMAIL - 1]) {
       if (sendPassSafe_(i + 2, r)) sent++;
     }
   }
