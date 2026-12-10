@@ -2306,7 +2306,7 @@ var qrcode = function() {
 var CFG = {
   EVENT: 'The Orange Hour',
   SITE: 'https://theorangehour.notionmktg.ae',
-  DEADLINE: '2026-12-10T17:00:00+04:00', // Thursday 10 December, 17:00 Dubai (extended twice on 10 Dec)
+  DEADLINE: '2026-12-11T16:00:00+04:00', // Thursday 10 December, Friday 16:00 Dubai, doors open (reopened on 10 Dec)
   TZ: 'Asia/Dubai', VENUE: 'Nikki Beach Club & Restaurant', MAP: 'https://maps.app.goo.gl/jbYpMDPREYqNTrvD8?g_st=iw', ALC: 'Alcoholic Package', SOFT: 'Soft Drinks Package',
   EVENT_DAY: '2026-12-11',
   GUESTS: 'Guests',
