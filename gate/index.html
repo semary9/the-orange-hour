@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>The Orange Hour | Gate</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/otc.css?v=12101435">
+<link rel="stylesheet" href="../assets/otc.css?v=12102258">
 <style>
 body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
 .view{display:none}.view.on{display:block}
@@ -155,9 +155,9 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="res-title"><div class="res" id="res"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../assets/config.js?v=12101435"></script>
-<script src="../assets/jsQR.js?v=12101435"></script>
-<script src="../assets/otc.js?v=12101435"></script>
+<script src="../assets/config.js?v=12102258"></script>
+<script src="../assets/jsQR.js?v=12102258"></script>
+<script src="../assets/otc.js?v=12102258"></script>
 <script>
 (function () {
   var $ = OTC.$, $$ = OTC.$$, esc = OTC.esc;
@@ -256,8 +256,8 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
   }
   function showUnknown(text) {
     tone(false);
-    openSheet('<div class="state">Not recognised</div><h2 id="res-title">This isn’t a pass for The Orange Hour</h2><p class="note">' + (text ? 'It reads: ' + esc(String(text).slice(0, 60)) + '<br>' : '') + 'Ask for their name and use Find. If they aren’t registered, send them to the HR desk.</p>' +
-      '<div class="acts"><button class="btn block" data-goto-find>Find by name</button><button class="btn block ghost" data-close>Close</button></div>', 'bad');
+    openSheet('<div class="state">Not recognised</div><h2 id="res-title">This isn’t a pass for The Orange Hour</h2><p class="note">' + (text ? 'It reads: ' + esc(String(text).slice(0, 60)) + '<br>' : '') + 'Ask for their work email or name and use Find. On the list but not registered? You can register them there.</p>' +
+      '<div class="acts"><button class="btn block" data-goto-find>Find by email or name</button><button class="btn block ghost" data-close>Close</button></div>', 'bad');
     $('[data-goto-find]').addEventListener('click', function () { closeSheet(); tab('find'); $('#q').focus(); });
   }
 
@@ -297,7 +297,7 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
     }).then(function () {
       $('#cam-start').hidden = true; $('#frame').hidden = false; $('#laser').hidden = false;
       scanning = true; loop();
-      try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }); } catch (e) { }
+      try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () { }); } catch (e) { }
       try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { }
     }).catch(function () {
       $('#b-cam').disabled = false;
@@ -342,7 +342,7 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
       var hay = (g.n + ' ' + g.e).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) >= 0; });
     }).slice(0, 40);
-    if (!hits.length) { box.innerHTML = '<p class="empty">No one on the list matches “' + esc(q) + '”.' + (G.role !== 'usher' ? '<br>Approved by HR? Use Add guest.' : '<br>Send them to the HR desk.') + '</p>'; return; }
+    if (!hits.length) { box.innerHTML = '<p class="empty">No one on the list matches “' + esc(q) + '”.' + (G.role !== 'usher' ? '<br>Approved by HR? Use Add guest.' : '<br>They are not on the guest list. Send them to the HR desk.') + '</p>'; return; }
     box.innerHTML = hits.map(function (g, i) {
       return '<button class="item" data-i="' + G.guests.indexOf(g) + '"><span class="bar" style="background:' + BAND[g.c].hex + '"></span><span><span class="nm">' + esc(g.n) + '</span><br><span class="em">' + esc(g.e || BAND[g.c].co) + '</span></span>' + statusPill(g) + '</button>';
     }).join('');
@@ -359,10 +359,6 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
       $('#b-manual').addEventListener('click', function () { closeSheet(); checkIn(g); });
       return;
     }
-    if (G.role === 'usher') {
-      openSheet('<div class="state" style="color:var(--warn)">Not registered</div><h2 id="res-title" style="color:var(--ink)">' + esc(g.n) + '</h2><p class="note">They’re on the list but never registered. Send them to the HR desk, where they can be registered on the spot.</p><div class="acts"><button class="btn block" data-close>OK</button></div>');
-      return;
-    }
     walkinSheet(g);
   });
 
@@ -377,22 +373,41 @@ body{background:var(--sand);min-height:100vh;overscroll-behavior:none}
   }
   wireSeg(document);
 
+  function registeredSheet(g, sent) {
+    var msg = sent === true ? 'Their QR pass is on its way to ' + esc(g.e) + '. Scan it when they open the email.<br>No email after a minute? Check their work ID and check them in here.'
+      : sent === false ? 'They’re registered, but the email could not be sent right now. Check their work ID and check them in here.'
+      : 'They’re already registered. Their QR pass is in their work email.<br>Can’t find it? Check their work ID and check them in here.';
+    openSheet('<div class="state" style="color:var(--tan)">Registered' + (sent === true ? ' &middot; QR sent' : '') + '</div><h2 id="res-title" style="color:var(--ink)">' + esc(g.n) + '</h2><p class="co" style="color:var(--muted)">' + esc(g.e) + ' &middot; ' + BAND[g.c].co + '</p>' +
+      '<p class="note">' + msg + '</p>' +
+      '<div class="acts"><button class="btn block" id="b-toscan">Scan their QR</button><button class="btn block ghost" id="b-noqr">Check in without the QR</button></div>');
+    $('#b-toscan').addEventListener('click', function () { closeSheet(); tab('scan'); });
+    $('#b-noqr').addEventListener('click', function () { closeSheet(); checkIn(g); });
+  }
+
   function walkinSheet(g) {
     openSheet('<div class="state" style="color:var(--warn)">Not registered yet</div><h2 id="res-title" style="color:var(--ink)">' + esc(g.n) + '</h2><p class="co" style="color:var(--muted)">' + esc(g.e) + ' &middot; ' + BAND[g.c].co + '</p>' +
-      '<p class="note">Check their work ID, then register them here. They’re checked in straight away.</p>' +
+      '<p class="note">They’re on the guest list. Check their work ID, then register them here. Their QR pass goes to their work email, then you scan it.</p>' +
       '<span class="lbl">Drinks package</span><div class="seg" data-seg="w-drinks"><button type="button" aria-pressed="false" data-v="yes">Alcoholic Package</button><button type="button" aria-pressed="false" data-v="no">Soft Drinks Package</button></div>' +
       '<label class="field"><span>Mobile (optional)</span><input class="in" id="w-phone" type="tel"></label><div class="err" id="w-err" role="alert"></div>' +
-      '<div class="acts"><button class="btn block" id="b-walk">Register and check in</button><button class="btn block ghost" data-close>Cancel</button></div>');
+      '<div class="acts"><button class="btn block" id="b-walk">Register and email QR</button><button class="btn block ghost" data-close>Cancel</button></div>');
     wireSeg($('#res'));
     $('#b-walk').addEventListener('click', function () {
       var drinks = segValue('w-drinks');
       if (!drinks) { $('#w-err').textContent = 'Choose a drinks package.'; return; }
       var btn = this; btn.disabled = true; btn.textContent = 'Registering';
-      OTC.api('walkin', { pin: G.pin, device: G.device, email: g.e, phone: $('#w-phone').value, drinks: drinks }, { retries: 2 }).then(function (r) {
+      OTC.api('walkin', { pin: G.pin, device: G.device, email: g.e, phone: $('#w-phone').value, drinks: drinks, checkin: false }, { retries: 2 }).then(function (r) {
         if (!r.ok) throw new Error(r.error);
+        if (!r.guest) throw new Error('not_found');
         var u = upsert(r.guest); save(); counts(); closeSheet();
-        if (r.status === 'registered' && u.t && u.b !== G.device) showAlready(u); else showWelcome(u);
-      }).catch(function () { btn.disabled = false; btn.textContent = 'Register and check in'; $('#w-err').textContent = 'This needs a connection. Try again when the dot at the top is green.'; });
+        if (u.t) { if (r.status === 'checked_in' && u.b === G.device) showWelcome(u); else showAlready(u); return; }
+        registeredSheet(u, r.status === 'emailed' ? !!r.sent : null);
+      }).catch(function (x) {
+        btn.disabled = false; btn.textContent = 'Register and email QR';
+        var m = x && x.message;
+        $('#w-err').textContent = m === 'pin' ? 'This phone can’t register guests yet. Send them to the HR desk.'
+          : m === 'not_found' ? 'This email is no longer on the guest list. Send them to the HR desk.'
+          : 'This needs a connection. Try again when the dot at the top is green.';
+      });
     });
   }
 
