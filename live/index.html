@@ -78,7 +78,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
   <div class="grid">
    <div class="card"><div class="k">Registered</div><div class="v" id="c-reg">0</div><div class="s" id="c-reg-s"></div></div>
    <div class="card"><div class="k">Arrived</div><div class="v" id="c-in">0</div><div class="s" id="c-in-s"></div></div>
-   <div class="card"><div class="k">Drink tickets handed out</div><div class="v" id="c-tix">0</div><div class="s" id="c-tix-s"></div></div>
+   <div class="card"><div class="k">Drinking</div><div class="v" id="c-tix">0</div><div class="s" id="c-tix-s"></div></div>
    <div class="card"><div class="k">Registered at the gate</div><div class="v" id="c-walk">0</div><div class="s">By the HR desk</div></div>
   </div>
   <div class="split">
@@ -110,7 +110,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
     $('#to-come').textContent = 'Still to arrive: ' + n(Math.max(0, s.registered - s.arrived));
     $('#c-reg').textContent = n(s.registered); $('#c-reg-s').textContent = pct(s.registered, s.invited) + '% of ' + n(s.invited) + ' invited';
     $('#c-in').textContent = n(s.arrived); $('#c-in-s').textContent = pct(s.arrived, s.registered) + '% of registered';
-    $('#c-tix').textContent = n(s.tickets); $('#c-tix-s').textContent = n(s.drinkers) + (s.drinkers === 1 ? ' registered guest chose the Alcoholic Package' : ' registered guests chose the Alcoholic Package');
+    var drinking = Math.round(Number(s.tickets || 0) / 2); $('#c-tix').textContent = n(drinking); $('#c-tix-s').textContent = pct(drinking, s.arrived) + '% of arrived, ' + n(Math.max(0, s.arrived - drinking)) + ' on soft drinks';
     $('#c-walk').textContent = n(s.walkins);
     function rows(c) { return '<div class="r"><span>Invited</span><b>' + n(c.invited) + '</b></div><div class="r"><span>Registered</span><b>' + n(c.registered) + '</b></div><div class="r"><span>Arrived</span><b>' + n(c.arrived) + '</b></div>'; }
     $('#co-t').innerHTML = rows(t); $('#co-i').innerHTML = rows(i);
