@@ -99,13 +99,16 @@ button{-webkit-tap-highlight-color:transparent}
 @keyframes glim{from{opacity:.16}to{opacity:.8}}
 .d2 i{filter:blur(2.5px);animation-name:glim2}
 @keyframes glim2{from{opacity:.06}to{opacity:.3}}
-.dim{position:absolute;inset:0;background:#0A0616;opacity:0;transition:opacity .9s var(--ease)}
-body[data-screen=form] .dim,body[data-screen=msg] .dim{opacity:.6}
+.dim{position:absolute;inset:0;background:#0A0616;opacity:0;transition:opacity .3s linear}
+body[data-screen=msg] .dim{opacity:.6}
 
 /* ---------- screens ---------- */
 #app{position:relative;z-index:2}
 .screen{display:none}
 .screen.on{display:flex}
+#s-survey.on{display:block;transition:opacity .45s}
+#s-survey.leaving{opacity:0}
+#s-survey .open,#s-survey .form{display:flex}
 .light{color:var(--cream);text-shadow:0 2px 26px rgba(50,8,40,.5);-webkit-user-select:none;user-select:none}
 body.fit .light{touch-action:none}
 
@@ -134,15 +137,21 @@ body.fit .light{touch-action:none}
 .venom.plain{background:var(--orange);border-radius:999px}
 .start{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;width:min(88vw,340px);height:62px;margin-left:calc(min(88vw,340px)/-2);touch-action:none;filter:drop-shadow(0 14px 22px rgba(120,30,0,.45));animation:rise .9s 1.7s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.start.ready{animation:none;transition:transform .5s var(--ease),opacity .4s}
 .start.gone{opacity:0;transform:translateY(120%);pointer-events:none;transition:transform .5s var(--ease),opacity .4s;animation:none}
 
 /* ---------- the card ---------- */
 .form{flex-direction:column;align-items:center;min-height:100vh;min-height:100svh;padding:max(22px,env(safe-area-inset-top)) 14px 44px}
+#s-survey .form{padding-top:10px;padding-bottom:64px}
+#f{width:100%;max-width:520px}
+/* the string of lights rides along at the top while the questions scroll */
+.rail{position:-webkit-sticky;position:sticky;top:max(10px,env(safe-area-inset-top));z-index:5;display:flex;align-items:center;gap:12px;width:100%;max-width:520px;margin:0 0 16px;padding:8px 18px 6px 16px;border-radius:999px;background:var(--paper);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.rail .string{flex:1;min-width:0;height:26px}
+.rail .count{flex:none;font:700 12.5px/1 var(--sans);letter-spacing:.02em;color:var(--rust);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .toplogo{display:block;width:176px;height:auto;margin:0 auto 18px}
-.card{position:relative;width:100%;max-width:520px;filter:drop-shadow(0 30px 46px rgba(0,0,0,.5));animation:cardin 1s var(--ease) both}
+.card{position:relative;width:100%;max-width:520px;border-radius:26px;box-shadow:0 26px 46px rgba(0,0,0,.45)}
+#s-msg .card{animation:cardin 1s var(--ease) both}
 @keyframes cardin{from{opacity:0;transform:translateY(70px) rotate(-2.5deg)}to{opacity:1;transform:none}}
-.card.out{animation:cardout .55s cubic-bezier(.6,0,.8,.3) both}
-@keyframes cardout{to{opacity:0;transform:translateY(90px) rotate(2deg) scale(.96)}}
 .card-top,.card-stub{position:relative;z-index:0}
 .card-top::before,.card-stub::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper)}
 .card-top{padding:18px 22px 20px;text-align:center}
@@ -161,13 +170,13 @@ body.fit .light{touch-action:none}
 .string circle{fill:#D9C7B6;transition:fill .4s}
 .string circle.on{fill:#FFB23E;filter:drop-shadow(0 0 4px rgba(255,150,40,.95))}
 .string circle.here{stroke:var(--rust);stroke-width:1.4}
-.where{margin:8px 0 2px;font:700 12px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
+.where{margin:2px 0 2px;font:700 12px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
 .card h2{margin:0;font:600 31px/1.06 var(--serif);color:var(--ink);text-wrap:balance}
 .card h2:focus{outline:none}
 
-.part{display:none}
-.part.on{display:block;animation:in .45s var(--ease) both}
-@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.part{margin:0 0 22px}
+.part:last-child{margin-bottom:0}
+.card-stub>.q:last-child{margin-bottom:2px}
 .q{margin:0 0 30px;padding:0;border:0;min-width:0}
 .q h3{display:flex;gap:11px;align-items:flex-start;margin:0 0 6px;font:600 24px/1.12 var(--serif);color:var(--ink);text-wrap:balance}
 .q h3 .n{flex:none;display:grid;place-items:center;width:26px;height:26px;margin-top:1px;border-radius:50%;background:#F4E9DD;color:var(--tan);font:700 13px/1 var(--sans);font-variant-numeric:lining-nums}
@@ -225,16 +234,13 @@ body.fit .light{touch-action:none}
 .ta::placeholder{color:#B3A396}
 .ta:focus{outline:none;border-color:var(--apricot);box-shadow:0 0 0 4px rgba(252,160,111,.35)}
 
-.nav{display:grid;grid-template-columns:1fr 1.7fr;gap:10px;margin-top:6px}
-.nav.first{grid-template-columns:1fr}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;border:0;border-radius:14px;background:var(--orange);color:#fff;font:700 18px/1 var(--sans);letter-spacing:.02em;cursor:pointer;transition:background .2s,transform .15s}
 .btn:hover{background:#FF6A14}
 .btn:active{transform:scale(.985)}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-size:16px}
 .btn.ghost:hover{background:#fff}
-.send{width:100%;height:60px;touch-action:pan-y}
-.send .lbl{font-size:17px}
+.send{width:100%;height:62px;margin-top:4px;touch-action:pan-y}
 .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .status{min-height:0;margin:12px 0 0;text-align:center;font-size:14px;font-weight:600;color:#B3261E}
@@ -261,11 +267,12 @@ body.fit .light{touch-action:none}
 
 @media (max-width:380px){.card-top{padding-left:16px;padding-right:16px}.card-stub{padding-left:16px;padding-right:16px}.chip{font-size:14.5px;padding:9px 13px}.q h3{font-size:22.5px}}
 @media (max-height:700px){.sub{font-size:21px}.facts{margin-top:14px}}
+@media (max-width:345px){.scale.na{grid-template-columns:repeat(5,1fr)}.scale.na .skip{grid-column:1/-1;height:40px;font-size:12.5px}}
 @media (min-width:900px){.big{max-width:11em}.done .hold{margin-top:clamp(30px,8svh,110px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.done .hold{opacity:1;transform:none}}
 </style>
 </head>
-<body data-screen="open">
+<body data-screen="survey">
 
 <div class="scene" aria-hidden="true">
  <div class="sky a"></div><div class="sky b"></div>
@@ -295,7 +302,9 @@ body.fit .light{touch-action:none}
 
 <main id="app">
 
- <section class="screen open light on" id="s-open">
+ <div class="screen on" id="s-survey">
+
+ <section class="open light" id="s-open">
   <p class="from">From the People Experience Team</p>
   <img class="logo" src="logo-night.svg" width="400" height="79" alt="The Orange Hour">
   <h1 class="big" aria-label="How was your orange hour?">
@@ -309,22 +318,16 @@ body.fit .light{touch-action:none}
   </button>
  </section>
 
- <section class="screen form" id="s-form">
-  <img class="toplogo" src="logo-night.svg" width="176" height="35" alt="The Orange Hour">
-  <div class="card" id="card">
-   <div class="card-top">
-    <svg class="string" id="string" aria-hidden="true"></svg>
-    <p class="where" id="where">Part 1 of 5</p>
-    <h2 id="ptitle" tabindex="-1">The big picture</h2>
-   </div>
-   <form class="card-stub" id="f" novalidate autocomplete="off">
-    <input class="hp" type="text" name="toh_note_2" id="hp" tabindex="-1" aria-hidden="true" autocomplete="off">
-    <div id="parts"></div>
-    <p class="status" id="status" role="status"></p>
-   </form>
-  </div>
+ <section class="form" id="s-form">
+  <div class="rail" id="rail"><svg class="string" id="string" aria-hidden="true"></svg><span class="count" id="count" aria-live="polite">0 of 14</span></div>
+  <form id="f" novalidate autocomplete="off">
+   <input class="hp" type="text" name="toh_note_2" id="hp" tabindex="-1" aria-hidden="true" autocomplete="off">
+   <div id="parts"></div>
+  </form>
   <p class="anon">Anonymous: we do not collect your name or your email. Your answers shape next year&rsquo;s party, the way TIME TO PARTY shaped this one.</p>
  </section>
+
+ </div>
 
  <section class="screen form" id="s-msg">
   <img class="toplogo" src="logo-night.svg" width="176" height="35" alt="The Orange Hour">
@@ -373,7 +376,7 @@ body.fit .light{touch-action:none}
   var STILL = /[?&]still\b/.test(QS);
   var API = window.TOH_SURVEY_API || '';
   var PREVIEW = !API;
-  var screenName = 'open';
+  var screenName = 'survey', covered = false; /* covered: the cards have scrolled over the scene */
 
   /* =====================================================================
      1. THE SCENE
@@ -495,7 +498,7 @@ body.fit .light{touch-action:none}
       par.live = performance.now();
     });
     window.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch' && screenName === 'form') return;
+      if (e.pointerType === 'touch' && covered) return;
       par.tx = (e.clientX / W - .5) * 2; par.ty = (e.clientY / H - .5) * 2; par.live = performance.now();
     }, { passive: true });
   }
@@ -668,6 +671,8 @@ body.fit .light{touch-action:none}
       }
     };
     if (reduce) btn.classList.add('plain');
+    api.seen = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { api.seen = en[en.length - 1].isIntersecting; }, { rootMargin: '160px' }).observe(btn);
     venoms.push(api);
     return api;
   }
@@ -752,14 +757,14 @@ body.fit .light{touch-action:none}
   var TEXT = { best: 1, change: 1 };
 
   function blank() { return { overall: null, feel: [], moments: [], where: null, exp: {}, setting: {}, agree: {}, last: null, again: null, more: [], best: '', change: '', persona: null, team: null }; }
-  var S = { part: 0, startAt: 0, id: '', a: blank() };
+  var S = { startAt: 0, id: '', a: blank() };
   function newId() { var s = '', i; for (i = 0; i < 20; i++) s += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); return s; }
   (function restore() {
     var d = store.get('toh-fb-draft2', null, SS);
-    if (d && d.a && d.id) { S.a = Object.assign(blank(), d.a); S.id = d.id; S.part = Math.max(0, Math.min(PARTS.length - 1, d.part | 0)); S.startAt = d.startAt || 0; }
+    if (d && d.a && d.id) { S.a = Object.assign(blank(), d.a); S.id = d.id; S.startAt = d.startAt || 0; }
     if (!S.id) S.id = newId();
   })();
-  function save() { store.set('toh-fb-draft2', { a: S.a, id: S.id, part: S.part, startAt: S.startAt }, SS); }
+  function save() { store.set('toh-fb-draft2', { a: S.a, id: S.id, startAt: S.startAt }, SS); }
 
   function shuffled(list) { var a = list.slice(), i, j, t; for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var feelOrder = shuffled(D.feel), momentOrder = shuffled(D.moments).concat([MULTI.moments]), moreOrder = shuffled(D.more).concat([MULTI.more]);
@@ -811,28 +816,31 @@ body.fit .light{touch-action:none}
     team: function () { return head('team', 'Which team are you with?', 'You can skip this one.') + '<div class="chips two" role="radiogroup" aria-labelledby="l-team"><button type="button" class="chip team" role="radio" aria-checked="false" data-q="team" data-v="talabat"><i class="dot o"></i>talabat</button><button type="button" class="chip team" role="radio" aria-checked="false" data-q="team" data-v="Instashop"><i class="dot f"></i>Instashop</button></div>'; }
   };
   var GOO = '<svg class="goo" aria-hidden="true"><defs><filter id="goo-b" filterUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="500" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs><g transform="translate(150 150)"><g class="ink" filter="url(#goo-b)"><rect/></g></g></svg>';
+  /* one page: five ticket cards, one after the other, and the Send button at the end of the last */
   $('#parts').innerHTML = PARTS.map(function (p, i) {
     var last = i === PARTS.length - 1;
-    return '<section class="part" data-part="' + i + '">' + p.qs.map(function (q) { return '<fieldset class="q" id="b-' + q + '" data-qid="' + q + '">' + HTML[q]() + '<p class="err" role="alert">Please answer this one to continue.</p></fieldset>'; }).join('') +
-      '<div class="nav' + (i === 0 ? ' first' : '') + '">' + (i > 0 ? '<button type="button" class="btn ghost" data-go="back">Back</button>' : '') +
-      (last ? '<button type="submit" class="venom send" id="b-send">' + GOO + '<span class="lbl"><span class="rowl" id="send-l">Send my answers</span></span></button>' : '<button type="button" class="btn" data-go="next">Next</button>') + '</div></section>';
+    return '<section class="card part" data-part="' + i + '"><div class="card-top"><p class="where">Part ' + (i + 1) + ' of ' + PARTS.length + '</p><h2>' + p.title + '</h2></div><div class="card-stub">' +
+      p.qs.map(function (q) { return '<fieldset class="q" id="b-' + q + '" data-qid="' + q + '">' + HTML[q]() + '<p class="err" role="alert">Please answer this one before sending.</p></fieldset>'; }).join('') +
+      (last ? '<button type="submit" class="venom send" id="b-send">' + GOO + '<span class="lbl"><span class="rowl" id="send-l">Send my answers</span></span></button><p class="status" id="status" role="status"></p>' : '') + '</div></section>';
   }).join('');
 
-  /* the string of lights at the top of the card, one for each question */
+  /* the string of lights, one for each question */
   function drawString(svg) {
-    var w = Math.round(svg.getBoundingClientRect().width) || 300, hgt = 34, s = '<path d="M2 6Q' + n1(w / 2) + ' ' + (hgt + 14) + ' ' + n1(w - 2) + ' 6"/>', i, t, u;
-    for (i = 0; i < NQ; i++) { t = (i + 1) / (NQ + 1); u = 1 - t; s += '<circle r="4.2" cx="' + n1(u * u * 2 + 2 * u * t * (w / 2) + t * t * (w - 2)) + '" cy="' + n1(u * u * 6 + 2 * u * t * (hgt + 14) + t * t * 6) + '"/>'; }
+    var box = svg.getBoundingClientRect(), w = Math.round(box.width) || 300, hgt = Math.round(box.height) || 34, sag = hgt + (hgt < 30 ? 8 : 14), r = hgt < 30 ? 3.6 : 4.2;
+    var s = '<path d="M2 5Q' + n1(w / 2) + ' ' + sag + ' ' + n1(w - 2) + ' 5"/>', i, t, u;
+    for (i = 0; i < NQ; i++) { t = (i + 1) / (NQ + 1); u = 1 - t; s += '<circle r="' + r + '" cx="' + n1(u * u * 2 + 2 * u * t * (w / 2) + t * t * (w - 2)) + '" cy="' + n1(u * u * 5 + 2 * u * t * sag + t * t * 5) + '"/>'; }
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + hgt); svg.innerHTML = s;
   }
   var allOn = false;
   function paintLights() {
-    var dots = $$('#string circle'), dots2 = $$('#string2 circle'), here = PARTS[S.part].qs, i, on;
+    var dots = $$('#string circle'), dots2 = $$('#string2 circle'), i, on, n = 0;
     for (i = 0; i < NQ; i++) {
-      on = allOn || answered(ORDER[i]);
+      on = allOn || answered(ORDER[i]); if (on) n++;
       if (bulbs[i]) bulbs[i].classList.toggle('on', on);
-      if (dots[i]) { dots[i].classList.toggle('on', on); dots[i].classList.toggle('here', !allOn && here.indexOf(ORDER[i]) >= 0); }
+      if (dots[i]) dots[i].classList.toggle('on', on);
       if (dots2[i]) dots2[i].classList.toggle('on', allOn);
     }
+    $('#count').textContent = n + ' of ' + NQ;
   }
 
   function paint(q) {
@@ -863,9 +871,8 @@ body.fit .light{touch-action:none}
   function nudge(box) { var h = $('.hint', box); if (!h) return; h.classList.remove('bump'); void h.offsetWidth; h.classList.add('bump'); }
 
   $('#parts').addEventListener('click', function (e) {
-    var go = e.target.closest('[data-go]');
-    if (go) { if (go.dataset.go === 'back') showPart(S.part - 1); else next(); return; }
     var b = e.target.closest('[data-q]'); if (!b) return;
+    if (!S.startAt) S.startAt = Date.now();
     var q = b.dataset.q, v = b.dataset.v, k = b.dataset.k, a = S.a[q], solo = MULTI[q], i;
     if (q in MULTI) {
       i = a.indexOf(v);
@@ -892,22 +899,18 @@ body.fit .light{touch-action:none}
     var top = target.getBoundingClientRect().top + window.scrollY - 90;
     window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
   }
-  function next() {
-    var m = missing(PARTS[S.part].qs);
-    if (m.length) { flag(m); return; }
-    showPart(S.part + 1);
+  /* the evening follows the scroll: afterglow at the top of the page, night by the last question */
+  var dimEl = $('.dim'), startEl = $('#b-start');
+  function onScroll() {
+    if (screenName !== 'survey') return;
+    var y = window.pageYOffset || 0, vh = window.innerHeight, max = Math.max(1, document.documentElement.scrollHeight - vh);
+    covered = y > vh * .5;
+    T.to = .85 * cl((y - vh * .25) / Math.max(1, max - vh * .25));
+    dimEl.style.opacity = (.42 * cl((y - vh * .12) / (vh * .55))).toFixed(3);
+    startEl.classList.toggle('gone', y > vh * .28);
+    if (reduce || STILL) { T.cur = T.to; applyScene(T.cur); }
   }
-  var PHASE = [.2, .38, .54, .68, .8];
-  function showPart(i, quiet) {
-    S.part = Math.max(0, Math.min(PARTS.length - 1, i));
-    $$('.part').forEach(function (p) { p.classList.toggle('on', +p.dataset.part === S.part); });
-    $('#where').textContent = 'Part ' + (S.part + 1) + ' of ' + PARTS.length;
-    $('#ptitle').textContent = PARTS[S.part].title;
-    $('#status').textContent = '';
-    T.to = PHASE[S.part]; paintLights(); save();
-    venoms.forEach(function (v) { v.measure(); });
-    if (!quiet) { window.scrollTo({ top: 0, behavior: 'auto' }); setTimeout(function () { $('#ptitle').focus({ preventScroll: true }); }, 30); }
-  }
+  window.addEventListener('scroll', onScroll, { passive: true });
 
   /* ---------- talking to the answers script ---------- */
   function api(action, data, opts) {
@@ -939,10 +942,11 @@ body.fit .light{touch-action:none}
   $('#f').addEventListener('submit', function (e) {
     e.preventDefault();
     if (sending) return;
-    var m = missing(ORDER), p;
+    var m = missing(ORDER);
     if (m.length) {
-      for (p = 0; p < PARTS.length; p++) if (PARTS[p].qs.indexOf(m[0]) >= 0) break;
-      showPart(p, true); flag(missing(PARTS[p].qs)); return;
+      flag(m);
+      $('#status').textContent = m.length === 1 ? 'One question still needs an answer. We took you to it.' : m.length + ' questions still need an answer. We took you to the first one.';
+      return;
     }
     $('#status').textContent = '';
     busy(true);
@@ -961,7 +965,7 @@ body.fit .light{touch-action:none}
   function show(name) {
     screenName = name; document.body.dataset.screen = name;
     $$('.screen').forEach(function (s) { s.classList.toggle('on', s.id === 's-' + name); });
-    $('#b-start').classList.toggle('gone', name !== 'open');
+    if (name === 'survey') onScroll(); else { covered = false; dimEl.style.opacity = ''; }
     document.body.classList.remove('fit'); fit();
   }
   var ICONS = {
@@ -974,13 +978,13 @@ body.fit .light{touch-action:none}
     window.scrollTo(0, 0);
   }
   function closed() { message('clock', 'The survey has closed', 'Thank you to everyone who told us how the evening felt.'); }
+  /* Start brings the first question up; scrolling does the same */
   function start() {
     if (!S.startAt) S.startAt = Date.now();
-    show('form'); drawString($('#string')); ORDER.forEach(paint); showPart(S.part);
+    window.scrollTo({ top: $('#s-form').getBoundingClientRect().top + (window.pageYOffset || 0) - 4, behavior: reduce ? 'auto' : 'smooth' });
   }
   function thanks() {
     store.del('toh-fb-draft2', SS);
-    var card = $('#card');
     function go() {
       allOn = true; T.to = 1; show('done'); window.scrollTo(0, 0);
       bulbs.forEach(function (b, i) { setTimeout(function () { b.classList.add('on'); }, reduce ? 0 : 500 + i * 70); });
@@ -988,7 +992,7 @@ body.fit .light{touch-action:none}
       setTimeout(function () { $('#s-done').classList.add('in'); $('#done-h').focus({ preventScroll: true }); }, reduce ? 0 : 1150);
     }
     if (reduce) return go();
-    card.classList.add('out'); setTimeout(go, 520);
+    $('#s-survey').classList.add('leaving'); setTimeout(go, 460);
   }
 
   var startBtn = Venom($('#b-start')), sendBtn = Venom($('#b-send'));
@@ -1007,10 +1011,11 @@ body.fit .light{touch-action:none}
     applyDepth();
     if (Math.abs(T.to - T.cur) > .0004) { T.cur += (T.to - T.cur) * Math.min(1, dt * 1.5); applyScene(T.cur); }
     if (water) {
-      if (screenName !== 'form' && t > nextDrop) { water.drop(.2 + Math.random() * .6, .12 + Math.random() * .5, t); nextDrop = t + 2.6 + Math.random() * 2.4; }
-      if (screenName !== 'form' && screenName !== 'msg' || tick % 4 === 0) water.render(t, T.cur);
+      var quiet = covered || screenName === 'msg';
+      if (!quiet && t > nextDrop) { water.drop(.2 + Math.random() * .6, .12 + Math.random() * .5, t); nextDrop = t + 2.6 + Math.random() * 2.4; }
+      if (!quiet || tick % 4 === 0) water.render(t, T.cur);
     }
-    for (var i = 0; i < venoms.length; i++) if (venoms[i].el.offsetParent !== null || (i === 0 && screenName === 'open')) venoms[i].step(t, dt);
+    for (var i = 0; i < venoms.length; i++) if (venoms[i].seen && screenName === 'survey') venoms[i].step(t, dt);
     tick++;
   }
   function loop(ts) {
@@ -1019,13 +1024,15 @@ body.fit .light{touch-action:none}
     var t = ts / 1000, dt = last ? Math.min(.05, t - last) : .016; last = t;
     draw(t, dt);
   }
-  var rs; window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { measure(); if (screenName === 'form') { drawString($('#string')); paintLights(); } }, 120); });
+  var rs; window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { measure(); drawString($('#string')); paintLights(); onScroll(); }, 120); });
   window.addEventListener('load', measure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   measure();
+  drawString($('#string')); ORDER.forEach(paint); paintLights(); onScroll();
+  setTimeout(function () { startEl.classList.add('ready'); }, 2800);
   if (reduce || STILL) { applyDepth(); if (water) water.render(3, T.cur); venoms.forEach(function (v) { v.step(0, .016); }); }
   if (!reduce && !STILL) requestAnimationFrame(loop);
-  window.TOH = { draw: draw, scene: function (t) { T.cur = T.to = t; applyScene(t); }, state: S, water: water, burst: burst };
+  window.TOH = { draw: draw, scene: function (t) { T.cur = T.to = t; applyScene(t); }, phase: function () { return T.to; }, state: S, water: water, burst: burst };
 
   /* ---------- where to begin ---------- */
   if (PREVIEW) { var tag = document.createElement('div'); tag.className = 'preview'; tag.textContent = 'Preview: answers are not saved yet'; document.body.appendChild(tag); }
