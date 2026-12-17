@@ -1,5 +1,5 @@
 /**
- * The Orange Hour: survey answers (version 3, 10 questions)
+ * The Orange Hour: survey answers (version 4, 8 questions, all required)
  *
  * Saves the anonymous answers from https://theorangehour.notionmktg.ae/feedback/ into its own Google Sheet.
  * It never receives or stores a name, an email address or a phone number, and it is separate from the guest list.
@@ -28,15 +28,13 @@ var CFG = {
 
 /* The rating rows, in the order of their columns. The names match the survey page. */
 var GRID = {
-  exp: [['reg', 'Registration and getting in'], ['team', 'Ushers and event team'], ['food', 'Food'], ['drinks', 'Drinks'], ['music', 'Music'], ['games', 'Games and activities'], ['gift', 'Giveaway pack'], ['flow', 'Timing and flow of the evening']],
-  setting: [['look', 'Look and feel of the venue'], ['sound', 'Sound and stage'], ['seat', 'Seating and comfort'], ['clean', 'Cleanliness and facilities']]
+  exp: [['reg', 'Registration'], ['venue', 'Venue'], ['food', 'Food and drinks'], ['music', 'Music'], ['games', 'Games and activities'], ['program', 'Event program and agenda']]
 };
 
 var HEADERS = ['Submitted at', 'Overall rating (1 to 5)', 'Highlights', 'Where most of the evening']
   .concat(GRID.exp.map(function (r) { return r[1]; }))
-  .concat(GRID.setting.map(function (r) { return r[1]; }))
-  .concat(['Compared with last year', 'More of next year', 'Do differently', 'Persona', 'Team', 'Seconds taken', 'Answer ID']);
-var NCOL = HEADERS.length; // 23, columns A to W
+  .concat(['More of next year', 'Do differently', 'Persona', 'Team', 'Seconds taken', 'Answer ID']);
+var NCOL = HEADERS.length; // 16, columns A to P
 
 /* ------------------------------------------------------------------ web app entry points */
 
@@ -67,7 +65,7 @@ function doPost(e) {
 
 function status_() {
   var s = settings_();
-  return { ok: true, open: s.open, closes: new Date(s.closes).toISOString(), v: 3 };
+  return { ok: true, open: s.open, closes: new Date(s.closes).toISOString(), v: 4 };
 }
 
 function submit_(p) {
@@ -76,10 +74,11 @@ function submit_(p) {
 
   var a = p.a || {};
   var overall = score_(a.overall, 1);
-  var row = [new Date(), overall, picks_(a.moments).join('; '), label_(a.where)];
-  var bad = !overall;
+  var moments = picks_(a.moments), where = label_(a.where);
+  var row = [new Date(), overall, moments.join('; '), where];
+  var bad = !overall || !moments.length || !where;
 
-  ['exp', 'setting'].forEach(function (q) {
+  ['exp'].forEach(function (q) {
     var g = a[q] || {};
     GRID[q].forEach(function (r) {
       var v = score_(g[r[0]], 0); // 0 means "Can't say" and is kept as an empty cell
@@ -87,11 +86,13 @@ function submit_(p) {
       row.push(v ? v : '');
     });
   });
+  var more = picks_(a.more), change = text_(a.change), persona = label_(a.persona), team = label_(a.team);
+  if (!more.length || !change || !persona || !team) bad = true; // every question is required
   if (bad) return { ok: false, error: 'invalid' };
 
   var id = String(p.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 40) || Utilities.getUuid().replace(/-/g, '');
   var secs = Math.max(0, Math.min(86400, Math.round(Number(p.secs) || 0)));
-  row.push(label_(a.last), picks_(a.more).join('; '), text_(a.change), label_(a.persona), label_(a.team), secs, id);
+  row.push(more.join('; '), change, persona, team, secs, id);
 
   var cache = CacheService.getScriptCache();
   var lock = LockService.getScriptLock();
@@ -242,15 +243,14 @@ function buildSummary_(su) {
   var A = CFG.ANSWERS + '!';
   function col(i) { var L = colLetter_(i); return A + L + '2:' + L; }
   var c = {}; HEADERS.forEach(function (h, i) { c[h] = col(i + 1); });
-  var overall = c['Overall rating (1 to 5)'], last = c['Compared with last year'], idc = c['Answer ID'];
+  var overall = c['Overall rating (1 to 5)'], idc = c['Answer ID'];
 
   /* [label, formula, shown as a percentage] */
   var head = [
     ['The Orange Hour: survey summary', '', false],
     ['Answers so far', '=COUNTA(' + idc + ')', false],
     ['Overall satisfaction (share giving 4 or 5)', '=IFERROR(COUNTIF(' + overall + ',">=4")/COUNT(' + overall + '),"")', true],
-    ['Average rating out of 5', '=IFERROR(ROUND(AVERAGE(' + overall + '),2),"")', false],
-    ['Better than last year (among people who were there)', '=IFERROR((COUNTIF(' + last + ',"Much better")+COUNTIF(' + last + ',"Better"))/(COUNTA(' + last + ')-COUNTIF(' + last + ',"I was not there last year")),"")', true]
+    ['Average rating out of 5', '=IFERROR(ROUND(AVERAGE(' + overall + '),2),"")', false]
   ];
   head.push(['Median time to answer, in seconds', '=IFERROR(MEDIAN(' + c['Seconds taken'] + '),"")', false]);
   su.getRange(1, 1, head.length, 2).setValues(head.map(function (r) { return [r[0], r[1]]; }));
@@ -259,7 +259,7 @@ function buildSummary_(su) {
 
   var r0 = head.length + 2;
   var parts = [['Each part of the evening', 'Average out of 5', 'Good or Excellent', 'Ratings given', 'No rating']];
-  GRID.exp.concat(GRID.setting).forEach(function (r) {
+  GRID.exp.forEach(function (r) {
     var k = c[r[1]];
     parts.push([r[1], '=IFERROR(ROUND(AVERAGE(' + k + '),2),"")', '=IFERROR(COUNTIF(' + k + ',">=4")/COUNT(' + k + '),"")', '=COUNT(' + k + ')', '=COUNTA(' + idc + ')-COUNT(' + k + ')']);
   });
@@ -278,7 +278,6 @@ function buildSummary_(su) {
     multi('Highlights', 'Highlights'),
     single('Where most of the evening', 'Where most of the evening'),
     multi('More of next year', 'More of next year'),
-    single('Compared with last year', 'Compared with last year'),
     single('Persona', 'Persona on the night'),
     single('Team', 'Team')
   ];
