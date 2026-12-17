@@ -1,5 +1,5 @@
 /**
- * The Orange Hour: survey answers (version 2, 14 questions)
+ * The Orange Hour: survey answers (version 3, 10 questions)
  *
  * Saves the anonymous answers from https://theorangehour.notionmktg.ae/feedback/ into its own Google Sheet.
  * It never receives or stores a name, an email address or a phone number, and it is separate from the guest list.
@@ -17,7 +17,7 @@
 var CFG = {
   NAME: 'The Orange Hour: survey answers',
   TZ: 'Asia/Dubai',
-  CLOSES: '2026-12-17T23:59:00+04:00', // default closing time, Thursday 17 December, end of day in Dubai
+  CLOSES: '2026-12-24T23:59:00+04:00', // default closing time, Thursday 24 December, end of day in Dubai
   ANSWERS: 'Answers',
   SUMMARY: 'Summary',
   SETTINGS: 'Settings',
@@ -29,16 +29,14 @@ var CFG = {
 /* The rating rows, in the order of their columns. The names match the survey page. */
 var GRID = {
   exp: [['reg', 'Registration and getting in'], ['team', 'Ushers and event team'], ['food', 'Food'], ['drinks', 'Drinks'], ['music', 'Music'], ['games', 'Games and activities'], ['gift', 'Giveaway pack'], ['flow', 'Timing and flow of the evening']],
-  setting: [['look', 'Look and feel of the venue'], ['sound', 'Sound and stage'], ['seat', 'Seating and comfort'], ['clean', 'Cleanliness and facilities']],
-  agree: [['appreciated', 'Felt appreciated'], ['connected', 'More connected to colleagues'], ['mykind', 'Something for my kind of party'], ['setting', 'Beach at sunset was the right setting'], ['theme', 'The Orange Hour name and story felt right']]
+  setting: [['look', 'Look and feel of the venue'], ['sound', 'Sound and stage'], ['seat', 'Seating and comfort'], ['clean', 'Cleanliness and facilities']]
 };
 
-var HEADERS = ['Submitted at', 'Overall rating (1 to 5)', 'Feelings', 'Highlights', 'Where most of the evening']
+var HEADERS = ['Submitted at', 'Overall rating (1 to 5)', 'Highlights', 'Where most of the evening']
   .concat(GRID.exp.map(function (r) { return r[1]; }))
   .concat(GRID.setting.map(function (r) { return r[1]; }))
-  .concat(GRID.agree.map(function (r) { return r[1]; }))
-  .concat(['Compared with last year', 'Come next year', 'More of next year', 'Best moment', 'Do differently', 'Persona', 'Team', 'Seconds taken', 'Answer ID']);
-var NCOL = HEADERS.length; // 31, columns A to AE
+  .concat(['Compared with last year', 'More of next year', 'Do differently', 'Persona', 'Team', 'Seconds taken', 'Answer ID']);
+var NCOL = HEADERS.length; // 23, columns A to W
 
 /* ------------------------------------------------------------------ web app entry points */
 
@@ -69,7 +67,7 @@ function doPost(e) {
 
 function status_() {
   var s = settings_();
-  return { ok: true, open: s.open, closes: new Date(s.closes).toISOString(), v: 2 };
+  return { ok: true, open: s.open, closes: new Date(s.closes).toISOString(), v: 3 };
 }
 
 function submit_(p) {
@@ -78,26 +76,22 @@ function submit_(p) {
 
   var a = p.a || {};
   var overall = score_(a.overall, 1);
-  var feelings = picks_(a.feel);
-  var row = [new Date(), overall, feelings.join('; '), picks_(a.moments).join('; '), label_(a.where)];
-  var bad = !overall || !feelings.length;
+  var row = [new Date(), overall, picks_(a.moments).join('; '), label_(a.where)];
+  var bad = !overall;
 
-  ['exp', 'setting', 'agree'].forEach(function (q) {
+  ['exp', 'setting'].forEach(function (q) {
     var g = a[q] || {};
     GRID[q].forEach(function (r) {
-      var v = score_(g[r[0]], q === 'agree' ? 1 : 0); // 0 means "Can't say" and is kept as an empty cell
+      var v = score_(g[r[0]], 0); // 0 means "Can't say" and is kept as an empty cell
       if (v === null) bad = true;
       row.push(v ? v : '');
     });
   });
-
-  var again = label_(a.again);
-  if (!again) bad = true;
   if (bad) return { ok: false, error: 'invalid' };
 
   var id = String(p.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 40) || Utilities.getUuid().replace(/-/g, '');
   var secs = Math.max(0, Math.min(86400, Math.round(Number(p.secs) || 0)));
-  row.push(label_(a.last), again, picks_(a.more).join('; '), text_(a.best), text_(a.change), label_(a.persona), label_(a.team), secs, id);
+  row.push(label_(a.last), picks_(a.more).join('; '), text_(a.change), label_(a.persona), label_(a.team), secs, id);
 
   var cache = CacheService.getScriptCache();
   var lock = LockService.getScriptLock();
@@ -179,7 +173,8 @@ function settings_() {
 
 /**
  * Run once from the editor. Creates the sheet with its three tabs: Answers, Summary and Settings.
- * Safe to run again: it never deletes answers.
+ * Safe to run again: it never deletes answers. If the Answers tab was made by an earlier version of this
+ * script (other columns), an empty one is rebuilt and one with answers is kept under a new name.
  */
 function setup() {
   var props = PropertiesService.getScriptProperties();
@@ -188,12 +183,24 @@ function setup() {
   ss.setSpreadsheetTimeZone(CFG.TZ);
   props.setProperty('SHEET_ID', ss.getId());
 
-  var an = ss.getSheetByName(CFG.ANSWERS) || ss.insertSheet(CFG.ANSWERS, 0);
+  var an = ss.getSheetByName(CFG.ANSWERS);
+  if (an && an.getLastRow() > 0) {
+    var was = an.getRange(1, 1, 1, Math.max(1, an.getLastColumn())).getValues()[0].join('|');
+    if (was !== HEADERS.join('|')) {
+      if (an.getLastRow() > 1) {
+        an.setName(CFG.ANSWERS + ' (earlier version, ' + Utilities.formatDate(new Date(), CFG.TZ, 'd MMM HH.mm.ss') + ')');
+        an = null;
+      } else {
+        an.clear();
+      }
+    }
+  }
+  if (!an) an = ss.insertSheet(CFG.ANSWERS, 0);
   an.getRange(1, 1, 1, NCOL).setValues([HEADERS]).setFontWeight('bold').setBackground('#F2E8DD').setWrap(true);
   an.setFrozenRows(1);
   an.getRange('A:A').setNumberFormat('ddd d mmm, HH:mm');
-  ['Feelings', 'Highlights', 'More of next year'].forEach(function (h) { an.setColumnWidth(HEADERS.indexOf(h) + 1, 260); });
-  ['Best moment', 'Do differently'].forEach(function (h) {
+  ['Highlights', 'More of next year'].forEach(function (h) { an.setColumnWidth(HEADERS.indexOf(h) + 1, 260); });
+  ['Do differently'].forEach(function (h) {
     var i = HEADERS.indexOf(h) + 1;
     an.setColumnWidth(i, 320);
     an.getRange(colLetter_(i) + ':' + colLetter_(i)).setWrap(true);
@@ -205,7 +212,7 @@ function setup() {
       ['Survey open (yes or no)', 'yes'],
       ['Closes at (Dubai time)', new Date(CFG.CLOSES)],
       ['How to use this tab', 'Type no in B1 to close the survey now. Change B2 to move the closing time. The page follows within a minute.'],
-      ['What the numbers mean', 'Ratings are 1 (very poor) to 5 (excellent). Agreement is 1 (strongly disagree) to 5 (strongly agree). An empty rating means the person chose Can\'t say.']
+      ['What the numbers mean', 'Ratings are 1 (very poor) to 5 (excellent). An empty rating means the person chose Can\'t say.']
     ]);
     st.getRange('B2').setNumberFormat('ddd d mmm yyyy, HH:mm');
     st.getRange('A1:A4').setFontWeight('bold');
@@ -235,8 +242,7 @@ function buildSummary_(su) {
   var A = CFG.ANSWERS + '!';
   function col(i) { var L = colLetter_(i); return A + L + '2:' + L; }
   var c = {}; HEADERS.forEach(function (h, i) { c[h] = col(i + 1); });
-  var overall = c['Overall rating (1 to 5)'], last = c['Compared with last year'], again = c['Come next year'], idc = c['Answer ID'];
-  function agree(h) { return '=IFERROR(COUNTIF(' + c[h] + ',">=4")/COUNT(' + c[h] + '),"")'; }
+  var overall = c['Overall rating (1 to 5)'], last = c['Compared with last year'], idc = c['Answer ID'];
 
   /* [label, formula, shown as a percentage] */
   var head = [
@@ -244,10 +250,8 @@ function buildSummary_(su) {
     ['Answers so far', '=COUNTA(' + idc + ')', false],
     ['Overall satisfaction (share giving 4 or 5)', '=IFERROR(COUNTIF(' + overall + ',">=4")/COUNT(' + overall + '),"")', true],
     ['Average rating out of 5', '=IFERROR(ROUND(AVERAGE(' + overall + '),2),"")', false],
-    ['Would come again (Definitely or Probably)', '=IFERROR((COUNTIF(' + again + ',"Definitely")+COUNTIF(' + again + ',"Probably"))/COUNTA(' + again + '),"")', true],
     ['Better than last year (among people who were there)', '=IFERROR((COUNTIF(' + last + ',"Much better")+COUNTIF(' + last + ',"Better"))/(COUNTA(' + last + ')-COUNTIF(' + last + ',"I was not there last year")),"")', true]
   ];
-  GRID.agree.forEach(function (r) { head.push([r[1] + ' (agree or strongly agree)', agree(r[1]), true]); });
   head.push(['Median time to answer, in seconds', '=IFERROR(MEDIAN(' + c['Seconds taken'] + '),"")', false]);
   su.getRange(1, 1, head.length, 2).setValues(head.map(function (r) { return [r[0], r[1]]; }));
   su.getRange(1, 1).setFontWeight('bold').setFontSize(14);
@@ -271,12 +275,10 @@ function buildSummary_(su) {
     return '=IFERROR(QUERY({' + c[h] + '},"select Col1, count(Col1) where Col1 is not null and Col1 <> \'\' group by Col1 order by count(Col1) desc label Col1 \'' + title + '\', count(Col1) \'Answers\'",0),"No answers yet")';
   }
   var lists = [
-    multi('Feelings', 'How the evening felt'),
     multi('Highlights', 'Highlights'),
     single('Where most of the evening', 'Where most of the evening'),
     multi('More of next year', 'More of next year'),
     single('Compared with last year', 'Compared with last year'),
-    single('Come next year', 'Come next year'),
     single('Persona', 'Persona on the night'),
     single('Team', 'Team')
   ];
