@@ -17,7 +17,7 @@
 var CFG = {
   NAME: 'The Orange Hour: survey answers',
   TZ: 'Asia/Dubai',
-  CLOSES: '2026-12-24T23:59:00+04:00', // default closing time, Thursday 24 December, end of day in Dubai
+  CLOSES: '2027-01-01T23:59:00+04:00', // default closing time, Friday 1 January 2027, end of day in Dubai
   ANSWERS: 'Answers',
   SUMMARY: 'Summary',
   SETTINGS: 'Settings',
