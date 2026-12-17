@@ -223,6 +223,7 @@ function setup() {
 
   var su = ss.getSheetByName(CFG.SUMMARY) || ss.insertSheet(CFG.SUMMARY, 1);
   su.clear();
+  su.clearFormats(); // clear() can leave old number formats behind, such as a % on a row that has moved
   buildSummary_(su);
 
   var first = ss.getSheetByName('Sheet1');
