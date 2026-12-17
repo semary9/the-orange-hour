@@ -7,9 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#2B1650">
 <title>The Orange Hour | How was your orange hour?</title>
-<meta name="description" content="Tell the People Experience Team how The Orange Hour felt. 10 questions, about 3 minutes, anonymous.">
+<meta name="description" content="Tell the People Experience Team how The Orange Hour felt. 8 questions, about 2 minutes, anonymous.">
 <meta property="og:title" content="How was your orange hour?">
-<meta property="og:description" content="The sun has set on 2026. Tell us how the evening felt. About 3 minutes, anonymous.">
+<meta property="og:description" content="The sun has set on 2026. Tell us how the evening felt. About 2 minutes, anonymous.">
 <meta property="og:image" content="https://theorangehour.notionmktg.ae/feedback/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -311,15 +311,15 @@ body.fit .light{touch-action:none}
    <span class="wd" style="--i:0">How</span> <span class="wd" style="--i:1">was</span> <span class="wd" style="--i:2">your</span> <span class="wd" style="--i:3">orange</span> <span class="wd" style="--i:4">hour?</span>
   </h1>
   <p class="sub">The sun has set on 2026. Before the glow fades, tell us how the evening felt.</p>
-  <ul class="facts"><li>About 3 minutes</li><li>Anonymous</li></ul>
+  <ul class="facts"><li>About 2 minutes</li><li>Anonymous</li></ul>
   <button class="venom start" id="b-start" type="button">
    <svg class="goo" aria-hidden="true"><defs><filter id="goo-a" filterUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="500" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs><g transform="translate(150 150)"><g class="ink" filter="url(#goo-a)"><rect/></g></g></svg>
-   <span class="lbl">Start the survey<small>10 answers, 10 lights</small></span>
+   <span class="lbl">Start the survey<small>8 answers, 8 lights</small></span>
   </button>
  </section>
 
  <section class="form" id="s-form">
-  <div class="rail" id="rail"><svg class="string" id="string" aria-hidden="true"></svg><span class="count" id="count" aria-live="polite">0 of 10</span></div>
+  <div class="rail" id="rail"><svg class="string" id="string" aria-hidden="true"></svg><span class="count" id="count" aria-live="polite">0 of 8</span></div>
   <form id="f" novalidate autocomplete="off">
    <input class="hp" type="text" name="toh_note_2" id="hp" tabindex="-1" aria-hidden="true" autocomplete="off">
    <div id="parts"></div>
@@ -354,7 +354,7 @@ body.fit .light{touch-action:none}
 </main>
 <canvas id="burst" aria-hidden="true"></canvas>
 
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -384,7 +384,7 @@ body.fit .light{touch-action:none}
   var scene = $('.scene'), fg = $('.fg'), sun = $('.sun'), glow = $('.glow'), skyB = $('.sky.b'), stars = $('.stars'), clouds = $('.clouds');
   var seaEl = $('#sea'), w4 = $('.w4'), refl = $('.refl');
   var bulbs = [], glows = [], wins = [], towers = [], W = 1, H = 1, R = 1, cityDark = null;
-  var NQ = 10; /* one light for each question */
+  var NQ = 8; /* one light for each question */
 
   function frond(tx, ty, ang, L, droop) {
     var a = ang * Math.PI / 180, ex = tx + L * Math.cos(a), ey = ty - L * Math.sin(a) + droop;
@@ -731,35 +731,33 @@ body.fit .light{touch-action:none}
   var D = {
     moments: ['Arriving through the gate', 'The saxophone at golden hour', 'The CEO speech', 'The group photo at sunset', 'The talent hour', 'The open buffet', 'The DJ and the dance floor', 'The beach games', 'The fire pits and bean bags', 'The photo booth and the One Sky wall', 'The giant shared canvas', 'The confessional chairs', 'The popcorn and cotton candy carts', 'The giveaway pack'],
     where: ['The chill zone', 'The party zone', 'The beach games', 'The food carts and buffet', 'A bit of everywhere'],
-    exp: [['reg', 'Registration and getting in', 'QR pass, gate, wristband'], ['team', 'Ushers and event team', 'The people helping on the ground'], ['food', 'Food'], ['drinks', 'Drinks'], ['music', 'Music', 'Saxophone and DJ'], ['games', 'Games and activities'], ['gift', 'Giveaway pack', 'The gift pack handed out on the night'], ['flow', 'Timing and flow of the evening']],
-    setting: [['look', 'Look and feel of the venue', 'Decor and lighting'], ['sound', 'Sound and stage', 'Hearing the speech and the music, seeing the stage'], ['seat', 'Seating and comfort'], ['clean', 'Cleanliness and facilities']],
-    last: ['Much better', 'Better', 'About the same', 'Worse', 'Much worse', 'I was not there last year'],
+    exp: [['reg', 'Registration', 'Signing up and your QR pass'], ['venue', 'Venue'], ['food', 'Food and drinks'], ['music', 'Music', 'Saxophone and DJ'], ['games', 'Games and activities'], ['program', 'Event program and agenda']],
     more: ['More food choice', 'More drinks choice', 'More places to sit', 'More games and activities', 'More live music', 'More stage moments, like the talent hour', 'Awards and recognition', 'More quiet corners to talk', 'Easier ways to get there and back', 'A shorter evening'],
     persona: ['Chill Mode', 'Foodie', 'DJ Whisperer', 'Social Butterfly', 'Competitor', 'Photographer']
   };
   /* Every question by name, in order. Its number on the page is its place in this list, so adding one never means renumbering. */
-  var ORDER = ['overall', 'moments', 'where', 'exp', 'setting', 'last', 'more', 'change', 'persona', 'team'];
+  var ORDER = ['overall', 'moments', 'where', 'exp', 'more', 'change', 'persona', 'team'];
   var PARTS = [
     { title: 'The big picture', qs: ['overall', 'moments', 'where'] },
-    { title: 'The evening, part by part', qs: ['exp', 'setting'] },
-    { title: 'Looking back, looking ahead', qs: ['last', 'more', 'change'] },
+    { title: 'The evening, part by part', qs: ['exp'] },
+    { title: 'Looking ahead', qs: ['more', 'change'] },
     { title: 'About you', qs: ['persona', 'team'] }
   ];
-  var REQUIRED = { overall: 1, exp: 1, setting: 1 };
-  var GRID = { exp: D.exp, setting: D.setting };
+  var REQUIRED = { overall: 1, moments: 1, where: 1, exp: 1, more: 1, change: 1, persona: 1, team: 1 };
+  var GRID = { exp: D.exp };
   /* pick up to 3; the value is the one option that stands alone and clears the others */
   var MULTI = { moments: 'None of these stood out', more: 'Nothing, keep it as it was' };
   var TEXT = { change: 1 };
 
-  function blank() { return { overall: null, moments: [], where: null, exp: {}, setting: {}, last: null, more: [], change: '', persona: null, team: null }; }
+  function blank() { return { overall: null, moments: [], where: null, exp: {}, more: [], change: '', persona: null, team: null }; }
   var S = { startAt: 0, id: '', a: blank() };
   function newId() { var s = '', i; for (i = 0; i < 20; i++) s += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); return s; }
   (function restore() {
-    var d = store.get('toh-fb-draft3', null, SS);
+    var d = store.get('toh-fb-draft4', null, SS);
     if (d && d.a && d.id) { S.a = Object.assign(blank(), d.a); S.id = d.id; S.startAt = d.startAt || 0; }
     if (!S.id) S.id = newId();
   })();
-  function save() { store.set('toh-fb-draft3', { a: S.a, id: S.id, startAt: S.startAt }, SS); }
+  function save() { store.set('toh-fb-draft4', { a: S.a, id: S.id, startAt: S.startAt }, SS); }
 
   function shuffled(list) { var a = list.slice(), i, j, t; for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var momentOrder = shuffled(D.moments).concat([MULTI.moments]), moreOrder = shuffled(D.more).concat([MULTI.more]);
@@ -796,15 +794,13 @@ body.fit .light{touch-action:none}
       var b = '', i; for (i = 1; i <= 5; i++) b += '<button type="button" role="radio" aria-checked="false" data-q="overall" data-v="' + i + '" aria-label="' + i + ' out of 5, ' + WORDS[i - 1] + '">' + SUN + '</button>';
       return head('overall', 'Overall, how would you rate The Orange Hour?') + '<div class="suns" role="radiogroup" aria-labelledby="l-overall">' + b + '</div><div class="ends"><span>Very poor</span><b class="rv" aria-live="polite"></b><span>Excellent</span></div>';
     },
-    moments: function () { return head('moments', 'Which moments were your highlights?', 'Pick up to 3. You can skip this one.') + chips('moments', momentOrder); },
-    where: function () { return head('where', 'Where did you spend most of your evening?', 'You can skip this one.') + chips('where', D.where); },
+    moments: function () { return head('moments', 'Which moments were your highlights?', 'Pick up to 3.') + chips('moments', momentOrder); },
+    where: function () { return head('where', 'Where did you spend most of your evening?', 'Pick one.') + chips('where', D.where); },
     exp: function () { return head('exp', 'How would you rate each part of the experience?', '1 is very poor, 5 is excellent.') + grid('exp', D.exp, WORDS, true); },
-    setting: function () { return head('setting', 'And how would you rate the setting?', '1 is very poor, 5 is excellent.') + grid('setting', D.setting, WORDS, true); },
-    last: function () { return head('last', 'How did it compare with last year&rsquo;s party, The Orange Night?', 'You can skip this one.') + opts('last', D.last); },
-    more: function () { return head('more', 'What should next year&rsquo;s party have more of?', 'Pick up to 3. You can skip this one.') + chips('more', moreOrder); },
-    change: function () { return head('change', 'What is one thing we should do differently next year?', 'A few words are plenty. You can skip this one.') + area('change'); },
-    persona: function () { return head('persona', 'Which party persona were you on the night?', 'The same six as TIME TO PARTY. You can skip this one.') + chips('persona', D.persona, 'two'); },
-    team: function () { return head('team', 'Which team are you with?', 'You can skip this one.') + '<div class="chips two" role="radiogroup" aria-labelledby="l-team"><button type="button" class="chip team" role="radio" aria-checked="false" data-q="team" data-v="talabat"><i class="dot o"></i>talabat</button><button type="button" class="chip team" role="radio" aria-checked="false" data-q="team" data-v="Instashop"><i class="dot f"></i>Instashop</button></div>'; }
+    more: function () { return head('more', 'What should next year&rsquo;s party have more of?', 'Pick up to 3.') + chips('more', moreOrder); },
+    change: function () { return head('change', 'What is one thing we should do differently next year?', 'A few words are plenty.') + area('change'); },
+    persona: function () { return head('persona', 'Which party persona were you on the night?', 'The same six as TIME TO PARTY.') + chips('persona', D.persona, 'two'); },
+    team: function () { return head('team', 'Which team are you with?') + '<div class="chips two" role="radiogroup" aria-labelledby="l-team"><button type="button" class="chip team" role="radio" aria-checked="false" data-q="team" data-v="talabat"><i class="dot o"></i>talabat</button><button type="button" class="chip team" role="radio" aria-checked="false" data-q="team" data-v="Instashop"><i class="dot f"></i>Instashop</button></div>'; }
   };
   var GOO = '<svg class="goo" aria-hidden="true"><defs><filter id="goo-b" filterUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="500" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs><g transform="translate(150 150)"><g class="ink" filter="url(#goo-b)"><rect/></g></g></svg>';
   /* one page: four ticket cards, one after the other, and the Send button at the end of the last */
@@ -940,7 +936,7 @@ body.fit .light{touch-action:none}
     }
     $('#status').textContent = '';
     busy(true);
-    var payload = { id: S.id, v: 3, secs: S.startAt ? Math.round((Date.now() - S.startAt) / 1000) : 0, hp: $('#hp').value, a: S.a };
+    var payload = { id: S.id, v: 4, secs: S.startAt ? Math.round((Date.now() - S.startAt) / 1000) : 0, hp: $('#hp').value, a: S.a };
     function fail() { busy(false); $('#status').textContent = 'We could not send your answers. Check your connection and try again.'; }
     if (PREVIEW) { setTimeout(function () { busy(false); thanks(); }, 900); return; }
     api('submit', payload).then(function (r) {
@@ -974,7 +970,7 @@ body.fit .light{touch-action:none}
     window.scrollTo({ top: $('#s-form').getBoundingClientRect().top + (window.pageYOffset || 0) - 4, behavior: reduce ? 'auto' : 'smooth' });
   }
   function thanks() {
-    store.del('toh-fb-draft3', SS);
+    store.del('toh-fb-draft4', SS);
     function go() {
       allOn = true; T.to = 1; show('done'); window.scrollTo(0, 0);
       bulbs.forEach(function (b, i) { setTimeout(function () { b.classList.add('on'); }, reduce ? 0 : 500 + i * 70); });
